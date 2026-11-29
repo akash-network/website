@@ -125,8 +125,19 @@
 .ap-hs .ap-cursor {
   animation: ap-hs-cursor 1.1s cubic-bezier(0.45, 0, 0.2, 1) both;
 }
+.ap-hs .ap-progress {
+  width: 100%;
+  animation: ap-hs-fill linear both;
+}
 .ap-hs.ap-hs-paused .ap-a {
   animation-play-state: paused !important;
+}
+.ap-hs.ap-hs-still .ap-a {
+  animation: none !important;
+}
+.ap-hs.ap-hs-still .ap-out,
+.ap-hs.ap-hs-still .ap-cursor {
+  opacity: 0;
 }
 @keyframes ap-hs-in {
   from {

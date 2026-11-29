@@ -68,6 +68,7 @@ const EVENTS: [number, number, Key, number][] = [
   [3, 4000, "credited", PER_REFERRAL],
 ];
 const TWEEN = 550;
+const FLASH = 900;
 // Placeholder release date for the "On hold" hint.
 const HOLD_DATE = "Dec 26";
 
@@ -85,11 +86,14 @@ function statsAt(round: number, step: number, elapsed: number) {
     if (step > st) s[key] += v;
     else if (step === st && elapsed >= at) {
       s[key] += v * ease((elapsed - at) / TWEEN);
-      if (elapsed - at < 900) flash[key] = true;
+      if (elapsed - at < FLASH) flash[key] = true;
     }
   }
   return { s, flash };
 }
+
+const statsMove = (step: number, from: number, to: number) =>
+  EVENTS.some(([st, at]) => st === step && to >= at && from < at + FLASH);
 
 const d = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
@@ -335,13 +339,23 @@ function EarnScene({ code }: { code: string }) {
 /* ---------- the panel ---------- */
 
 export default function HeroStory() {
-  const clock = useRef({ round: 0, step: 0, elapsed: 0 });
+  const clock = useRef({ round: 0, step: 0, elapsed: 0, nonce: 0 });
   const [, render] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
+  const [override, setOverride] = useState<"none" | "play" | "step">("none");
+  const [settled, setSettled] = useState(false);
   const [inView, setInView] = useState(true);
+  const [pageVisible, setPageVisible] = useState(true);
   const [reduced, setReduced] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onVisibility = () => setPageVisible(!document.hidden);
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -364,7 +378,14 @@ export default function HeroStory() {
     };
   }, []);
 
-  const running = playing && !reduced && !hovered && inView;
+  const holdAtEnd = override === "step";
+  const running =
+    playing &&
+    !reduced &&
+    inView &&
+    pageVisible &&
+    (!hovered || override !== "none");
+  const still = reduced || settled;
 
   useEffect(() => {
     if (!running) return;
@@ -373,31 +394,59 @@ export default function HeroStory() {
     let last = -1;
     const tick = (now: number) => {
       const c = clock.current;
+      const from = c.elapsed;
       if (last >= 0) c.elapsed += Math.min(Math.max(now - last, 0), 1000);
       last = now;
-      if (c.elapsed >= STEPS[c.step].ms) {
+      const ms = STEPS[c.step].ms;
+      if (c.elapsed >= ms) {
+        if (holdAtEnd) {
+          c.elapsed = ms;
+          render((n) => n + 1);
+          return;
+        }
         c.elapsed = 0;
         if (c.step === STEPS.length - 1) {
           c.step = 0;
           c.round = (c.round + 1) % CODES.length;
         } else c.step += 1;
+        render((n) => n + 1);
+      } else if (statsMove(c.step, from, c.elapsed)) {
+        render((n) => n + 1);
       }
-      render((n) => n + 1);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [running]);
+  }, [running, holdAtEnd, clock.current.nonce]);
 
-  const { round, step, elapsed } = clock.current;
+  const { round, step, elapsed, nonce } = clock.current;
   const code = CODES[round];
   const { s, flash } = statsAt(round, step, elapsed);
   const active = STEPS[step];
 
   const goTo = (i: number) => {
-    clock.current.step = i;
-    clock.current.elapsed = reduced ? STEPS[i].ms : 0;
+    const c = clock.current;
+    c.step = i;
+    c.nonce += 1;
+    const pickWhilePaused = !reduced && !playing;
+    c.elapsed = reduced || pickWhilePaused ? STEPS[i].ms : 0;
+    setSettled(pickWhilePaused);
+    if (playing && hovered) setOverride("step");
     render((n) => n + 1);
+  };
+
+  const togglePlay = () => {
+    if (playing) {
+      setPlaying(false);
+      return;
+    }
+    if (settled) {
+      clock.current.elapsed = 0;
+      clock.current.nonce += 1;
+      setSettled(false);
+    }
+    if (hovered) setOverride("play");
+    setPlaying(true);
   };
 
   // Labels and hints as on the Referrals page in Console.
@@ -433,9 +482,13 @@ export default function HeroStory() {
         className={cn(
           "ap-hs overflow-hidden rounded-xl border bg-background shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_40px_-12px_rgba(0,0,0,0.12)] dark:shadow-none",
           !running && "ap-hs-paused",
+          still && "ap-hs-still",
         )}
         onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
+        onPointerLeave={() => {
+          setHovered(false);
+          setOverride("none");
+        }}
       >
         <p className="sr-only">
           How a referral works, in four steps: copy your referral link in
@@ -490,7 +543,7 @@ export default function HeroStory() {
           aria-hidden="true"
         >
           <div
-            key={`${round}-${step}`}
+            key={`${round}-${step}-${nonce}`}
             className="ap-a ap-in flex w-full justify-center"
           >
             {step === 0 && <CopyScene />}
@@ -514,7 +567,7 @@ export default function HeroStory() {
             {!reduced && (
               <button
                 type="button"
-                onClick={() => setPlaying((p) => !p)}
+                onClick={togglePlay}
                 aria-label={
                   playing ? "Pause the walkthrough" : "Play the walkthrough"
                 }
@@ -530,8 +583,9 @@ export default function HeroStory() {
           </div>
           <ol className="mt-3 grid grid-cols-4 gap-1.5 sm:gap-2">
             {STEPS.map((st, i) => {
-              const fill =
-                i < step ? 1 : i === step ? Math.min(1, elapsed / st.ms) : 0;
+              const current = i === step;
+              const animated = current && !still;
+              const fill = i < step || (current && still) ? 1 : 0;
               return (
                 <li key={st.label}>
                   <button
@@ -543,8 +597,16 @@ export default function HeroStory() {
                   >
                     <span className="block h-1 overflow-hidden rounded-full bg-accent">
                       <span
-                        className="block h-full rounded-full bg-foreground"
-                        style={{ width: `${fill * 100}%` }}
+                        key={animated ? `run-${round}-${nonce}` : "static"}
+                        className={cn(
+                          "block h-full rounded-full bg-foreground",
+                          animated && "ap-a ap-progress",
+                        )}
+                        style={
+                          animated
+                            ? { animationDuration: `${st.ms}ms` }
+                            : { width: `${fill * 100}%` }
+                        }
                       />
                     </span>
                     <span
