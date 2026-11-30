@@ -15,15 +15,15 @@ This section contains comprehensive upgrade guides for node operators and valida
 
 ## Current Network Upgrade
 
-### [Mainnet 19 - Akash v2.2.0](/docs/node-operators/network-upgrades/mainnet-19/)
+### [Mainnet 20 - Akash v2.3.0](/docs/node-operators/network-upgrades/mainnet-20/)
 
 **Status:** Upcoming  
-**Governance Proposal:** [#347](https://www.mintscan.io/akash/proposals/347)  
-**Upgrade Height:** 29,399,482  
-**Estimated Time:** November 6th, 2026 at ~14:00 UTC  
-**Binary Version:** v2.2.0  
+**Governance Proposal:** [#352](https://www.mintscan.io/akash/proposals/352)  
+**Upgrade Height:** 29,747,417  
+**Estimated Time:** November 30th, 2026 at ~13:30 UTC  
+**Binary Version:** v2.3.0  
 
-Complete upgrade guide including the new `x/sink` module for AKT on Solana (AEP-95), the Pyth VAA verifier contract update, escrow payment repair, Cosmovisor and manual upgrade instructions, build from source guide, and troubleshooting. Monitor block height and Discord for timing; prepare your node before the upgrade.
+Complete upgrade guide including the new `x/hold` module, which holds the staking payouts of wallets affected by the Web3Auth social-login compromise, Cosmovisor and manual upgrade instructions, build from source guide, and troubleshooting. Monitor block height and Discord for timing; prepare your node before the upgrade.
 
 ---
 

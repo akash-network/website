@@ -2,63 +2,47 @@
 categories: ["Node Operators", "Network Upgrades"]
 tags: ["Mainnet", "Upgrade", "Cosmovisor"]
 weight: 1
-title: "Mainnet 19 - Akash v2.2.0"
-linkTitle: "Mainnet 19"
-description: "Complete upgrade guide for Mainnet 19 (Akash v2.2.0)"
+title: "Mainnet 20 - Akash v2.3.0"
+linkTitle: "Mainnet 20"
+description: "Complete upgrade guide for Mainnet 20 (Akash v2.3.0)"
 ---
 
-**Upgrade guide for Akash Network Mainnet 19 upgrade to v2.2.0.**
+**Upgrade guide for Akash Network Mainnet 20 upgrade to v2.3.0.**
 
-This guide provides step-by-step instructions for upgrading your node to Akash v2.2.0 using both Cosmovisor (recommended) and manual upgrade methods.
+This guide provides step-by-step instructions for upgrading your node to Akash v2.3.0 using both Cosmovisor (recommended) and manual upgrade methods.
 
-**Governance proposal:** [Proposal #347](https://www.mintscan.io/akash/proposals/347)
+**Governance proposal:** [Proposal #352](https://www.mintscan.io/akash/proposals/352)
 
 ---
 
 ## Upgrade Details
 
 **Upgrade Information:**
-- **Upgrade Name:** v2.2.0
-- **Binary Version:** `v2.2.0`
-- **Block Height:** [29,399,482](https://www.mintscan.io/akash/block/29399482)
-- **Estimated Time:** November 6th, 2026 at ~14:00 UTC
-- **Upgrade Info File:** [info.json](https://raw.githubusercontent.com/akash-network/net/main/mainnet/upgrades/v2.2.0/info.json)
-- **Binary Links:** [GitHub Releases](https://github.com/akash-network/node/releases/tag/v2.2.0)
+- **Upgrade Name:** v2.3.0
+- **Binary Version:** `v2.3.0`
+- **Block Height:** [29,747,417](https://www.mintscan.io/akash/block/29747417)
+- **Estimated Time:** November 30th, 2026 at ~13:30 UTC
+- **Upgrade Info File:** [info.json](https://raw.githubusercontent.com/akash-network/net/main/mainnet/upgrades/v2.3.0/info.json)
+- **Binary Links:** [GitHub Releases](https://github.com/akash-network/node/releases/tag/v2.3.0)
 
-> **Note:** Block times have high variance. Monitor the countdown on [Mintscan](https://www.mintscan.io/akash/block/29399482) for more precise timing, and prepare your node to halt at the upgrade height.
+> **Note:** Block times have high variance. Monitor the countdown on [Mintscan](https://www.mintscan.io/akash/block/29747417) for more precise timing, and prepare your node to halt at the upgrade height.
 
 ---
 
 ## Upgrade Features
 
-This upgrade is the first implementation step after [Proposal #346: Migrate the Akash Protocol to Solana](https://www.mintscan.io/akash/proposals/346) passed. It installs the Akash side of the portal with transfers turned off; a later parameter proposal opens them at the token launch.
+By voting **YES** on [Proposal #352](https://www.mintscan.io/akash/proposals/352), the network approves the following change:
 
-By voting **YES** on [Proposal #347](https://www.mintscan.io/akash/proposals/347), the network approves the following changes:
+### `x/hold`: Hold the Staking Payouts of Affected Wallets
 
-### 1. AKT on Solana: `x/sink` Module
+Adds the `x/hold` module and tracks the Akash wallets affected by the Web3Auth social-login compromise, which exposed the private keys of wallets created through social login.
 
-Introduces the implementation of [AEP-95: One-Way AKT Sink to Solana](https://github.com/akash-network/AEP/blob/main/spec/aep-95/README.md) as the new `x/sink` module.
+During the upgrade:
 
-This upgrade only initializes the module and its store; the module is installed **disabled**. It will be configured and enabled through a separate parameter change proposal.
+- The `x/hold` store is added and its module account is created.
+- The list of affected wallets is loaded into `x/hold`, and any custom withdraw addresses set on those wallets are cleared.
 
-During the upgrade, any balance already held by the sink module address is moved to the community pool before the module is initialized.
-
-### 2. Pyth VAA Verifier Contract Update
-
-Akash imports the AKT/USD price for BME through Pyth. The price contract reads prices through a dedicated `pyth-vaa` verifier contract that checks Pyth router signatures instead of Wormhole guardian signatures.
-
-This upgrade migrates that verifier, `akash1zwv6feuzhy6a9wekh96cd57lsarmqlwxdypdsplw6zhfncqw6ftqucuysk`, to its current code through `MsgStoreAndMigrateContract` with governance as the authority. The new code adds:
-
-- **Guarded router set rotation** — A new router set is accepted only through a VAA signed by the current router set, and only at the next sequential index. Router sets cannot be changed through ordinary config updates.
-- **Verification within wasm limits** — VAA signature verification stays within the wasm function limits that the chain enforces on every contract.
-
-The contract admin stays the governance module. The price contract address, the price feed ID, and the oracle parameters do not change.
-
-### 3. Escrow Payment Repair
-
-Closes open escrow payments whose leases have already closed.
-
-The repair changes only the payment state and its index. Balances, debt, prior withdrawals, account settlement heights, and bank balances are left untouched. The upgrade emits an `escrow_orphan_payments_repaired` event reporting the number of payments closed.
+Held AKT stays in the `hold` module account. The claim process, which returns it to its owners, will be put to a later governance proposal.
 
 ---
 
@@ -69,7 +53,7 @@ To ensure a network upgrade with minimal downtime, Akash Validators should be av
 **Timeline:**
 - **One hour prior to upgrade** - Available and monitoring the Akash Discord server's `#validators` and `#validator-announcements` channels for any late-breaking guidance
 - **During upgrade window** – Available throughout the expected downtime
-- **At the upgrade height** – Ensure the v2.2.0 binary is in place (or install it and restart if upgrading manually)
+- **At the upgrade height** – Ensure the v2.3.0 binary is in place (or install it and restart if upgrading manually)
 - **One hour post upgrade** - Available and monitoring Discord channels for any possible revised strategies or updates deemed necessary
 
 ### Emergency Coordination
@@ -84,7 +68,7 @@ In the event of issues during the upgrade, coordinate via the **#validators chan
 
 **Recommended specifications for running a node for this upgrade:**
 
-This upgrade adds the `x/sink` store, migrates one CosmWasm contract, and iterates open escrow payments. No existing module state is rewritten. It is recommended that all validators meet the following:
+This upgrade adds the `x/hold` store. No existing module state is rewritten. It is recommended that all validators meet the following:
 
 - **OS:** Ubuntu 26.04 LTS (24.04 LTS also supported)
 - **RAM:** At least 32 GB with swap enabled
@@ -111,7 +95,7 @@ The following instructions assume the `akash` and `cosmovisor` binaries are alre
 
 > **Note:** Cosmovisor v1.5.0 or higher is required.
 
-Validators and RPCs supervised by Cosmovisor with `DAEMON_ALLOW_DOWNLOAD_BINARIES=true` will automatically download upgrade binaries from the [upgrade info file](https://raw.githubusercontent.com/akash-network/net/main/mainnet/upgrades/v2.2.0/info.json).
+Validators and RPCs supervised by Cosmovisor with `DAEMON_ALLOW_DOWNLOAD_BINARIES=true` will automatically download upgrade binaries from the [upgrade info file](https://raw.githubusercontent.com/akash-network/net/main/mainnet/upgrades/v2.3.0/info.json).
 
 ### Step 1: Configure Cosmovisor
 
@@ -188,21 +172,21 @@ sudo systemctl status akash
 
 > **Note:** Skip this step if you have enabled `DAEMON_ALLOW_DOWNLOAD_BINARIES=true` in your Cosmovisor configuration.
 
-This upgrade uses an info.json file that references the correct release with pre-built binaries. Download the Akash v2.2.0 binary for your platform from the [GitHub releases page](https://github.com/akash-network/node/releases/tag/v2.2.0).
+This upgrade uses an info.json file that references the correct release with pre-built binaries. Download the Akash v2.3.0 binary for your platform from the [GitHub releases page](https://github.com/akash-network/node/releases/tag/v2.3.0).
 
 **Select your platform:**
-- Linux AMD64 – [`akash_2.2.0_linux_amd64.zip`](https://github.com/akash-network/node/releases/download/v2.2.0/akash_2.2.0_linux_amd64.zip)
-- Linux ARM64 – [`akash_2.2.0_linux_arm64.zip`](https://github.com/akash-network/node/releases/download/v2.2.0/akash_2.2.0_linux_arm64.zip)
-- macOS (Intel and Apple Silicon) – [`akash_2.2.0_darwin_all.zip`](https://github.com/akash-network/node/releases/download/v2.2.0/akash_2.2.0_darwin_all.zip)
+- Linux AMD64 – [`akash_2.3.0_linux_amd64.zip`](https://github.com/akash-network/node/releases/download/v2.3.0/akash_2.3.0_linux_amd64.zip)
+- Linux ARM64 – [`akash_2.3.0_linux_arm64.zip`](https://github.com/akash-network/node/releases/download/v2.3.0/akash_2.3.0_linux_arm64.zip)
+- macOS (Intel and Apple Silicon) – [`akash_2.3.0_darwin_all.zip`](https://github.com/akash-network/node/releases/download/v2.3.0/akash_2.3.0_darwin_all.zip)
 
-`.deb` and `.rpm` packages are also available on the [release page](https://github.com/akash-network/node/releases/tag/v2.2.0).
+`.deb` and `.rpm` packages are also available on the [release page](https://github.com/akash-network/node/releases/tag/v2.3.0).
 
-**Verify the checksum** against the release's [`akash_2.2.0_checksums.txt`](https://github.com/akash-network/node/releases/download/v2.2.0/akash_2.2.0_checksums.txt):
+**Verify the checksum** against the release's [`akash_2.3.0_checksums.txt`](https://github.com/akash-network/node/releases/download/v2.3.0/akash_2.3.0_checksums.txt):
 
 ```bash
-wget https://github.com/akash-network/node/releases/download/v2.2.0/akash_2.2.0_linux_amd64.zip
-wget https://github.com/akash-network/node/releases/download/v2.2.0/akash_2.2.0_checksums.txt
-sha256sum --ignore-missing -c akash_2.2.0_checksums.txt
+wget https://github.com/akash-network/node/releases/download/v2.3.0/akash_2.3.0_linux_amd64.zip
+wget https://github.com/akash-network/node/releases/download/v2.3.0/akash_2.3.0_checksums.txt
+sha256sum --ignore-missing -c akash_2.3.0_checksums.txt
 ```
 
 > If you need to build from source instead, see [Build Binary From Source](#build-binary-from-source).
@@ -213,25 +197,25 @@ Create the folder for the upgrade and copy the binary:
 
 ```bash
 # Create the upgrade directory
-mkdir -p $HOME/.akash/cosmovisor/upgrades/v2.2.0/bin
+mkdir -p $HOME/.akash/cosmovisor/upgrades/v2.3.0/bin
 
 # Copy the downloaded binary (adjust path to your download location)
-cp /path/to/downloaded/akash $HOME/.akash/cosmovisor/upgrades/v2.2.0/bin/akash
+cp /path/to/downloaded/akash $HOME/.akash/cosmovisor/upgrades/v2.3.0/bin/akash
 
 # Make it executable
-chmod +x $HOME/.akash/cosmovisor/upgrades/v2.2.0/bin/akash
+chmod +x $HOME/.akash/cosmovisor/upgrades/v2.3.0/bin/akash
 
 # Verify the version
-$HOME/.akash/cosmovisor/upgrades/v2.2.0/bin/akash version
+$HOME/.akash/cosmovisor/upgrades/v2.3.0/bin/akash version
 ```
 
-**Expected output:** `v2.2.0`
+**Expected output:** `v2.3.0`
 
 ### Step 5: Wait for Upgrade
 
-At the proposed block height (29,399,482), Cosmovisor will automatically:
+At the proposed block height (29,747,417), Cosmovisor will automatically:
 1. Stop the current binary
-2. Set the upgrade binary as the new current binary (v2.2.0)
+2. Set the upgrade binary as the new current binary (v2.3.0)
 3. Restart the node
 
 **Monitor the upgrade:**
@@ -254,7 +238,7 @@ Using Cosmovisor to perform the upgrade is not mandatory. Node operators can man
 
 ### Manual Upgrade Steps
 
-**1. Wait for the chain to halt** at block height 29,399,482
+**1. Wait for the chain to halt** at block height 29,747,417
 
 **2. Stop your node** (if not already stopped):
 
@@ -262,15 +246,15 @@ Using Cosmovisor to perform the upgrade is not mandatory. Node operators can man
 sudo systemctl stop akash
 ```
 
-**3. Install the v2.2.0 binary:**
+**3. Install the v2.3.0 binary:**
 
-Either download the precompiled binary from [GitHub releases](https://github.com/akash-network/node/releases/tag/v2.2.0) or build from source (see [Build Binary From Source](#build-binary-from-source)).
+Either download the precompiled binary from [GitHub releases](https://github.com/akash-network/node/releases/tag/v2.3.0) or build from source (see [Build Binary From Source](#build-binary-from-source)).
 
 **4. Verify the binary version:**
 
 ```bash
 akash version
-# Should output: v2.2.0
+# Should output: v2.3.0
 ```
 
 **5. Restart your node:**
@@ -332,7 +316,7 @@ git clone https://github.com/akash-network/node.git
 cd node
 
 # Checkout the release tag
-git checkout v2.2.0
+git checkout v2.3.0
 
 # Allow direnv to set up the environment
 direnv allow
@@ -364,7 +348,7 @@ The directory structure will look like:
 
 ```bash
 .cache/goreleaser/main/<YOUR_OS_ARCH>/akash version
-# Should output: v2.2.0
+# Should output: v2.3.0
 ```
 
 ### Using the Built Binary
@@ -372,9 +356,9 @@ The directory structure will look like:
 **For Cosmovisor:**
 
 ```bash
-mkdir -p $HOME/.akash/cosmovisor/upgrades/v2.2.0/bin
-cp .cache/goreleaser/main/<YOUR_OS_ARCH>/akash $HOME/.akash/cosmovisor/upgrades/v2.2.0/bin/akash
-chmod +x $HOME/.akash/cosmovisor/upgrades/v2.2.0/bin/akash
+mkdir -p $HOME/.akash/cosmovisor/upgrades/v2.3.0/bin
+cp .cache/goreleaser/main/<YOUR_OS_ARCH>/akash $HOME/.akash/cosmovisor/upgrades/v2.3.0/bin/akash
+chmod +x $HOME/.akash/cosmovisor/upgrades/v2.3.0/bin/akash
 ```
 
 **For manual upgrade:**
@@ -393,7 +377,7 @@ akash status | jq '.sync_info'
 
 **Important fields:**
 - `catching_up: false` - Node is synced
-- `latest_block_height` – Current block (should be > 29,399,482)
+- `latest_block_height` – Current block (should be > 29,747,417)
 
 ### Check Binary Version
 
@@ -401,7 +385,7 @@ akash status | jq '.sync_info'
 akash version
 ```
 
-**Expected output:** `v2.2.0`
+**Expected output:** `v2.3.0`
 
 ### Check Validator Status
 
@@ -447,7 +431,7 @@ If low peer count, add peers from:
 **Verify upgrade binary exists:**
 
 ```bash
-ls -la $HOME/.akash/cosmovisor/upgrades/v2.2.0/bin/akash
+ls -la $HOME/.akash/cosmovisor/upgrades/v2.3.0/bin/akash
 ```
 
 **Check Cosmovisor logs:**
@@ -457,7 +441,7 @@ sudo journalctl -u akash -f
 ```
 
 **Common issues:**
-- Upgrade binary not in correct location (`$HOME/.akash/cosmovisor/upgrades/v2.2.0/bin/akash`)
+- Upgrade binary not in correct location (`$HOME/.akash/cosmovisor/upgrades/v2.3.0/bin/akash`)
 - Binary not executable
 - `DAEMON_ALLOW_DOWNLOAD_BINARIES` set incorrectly
 
@@ -465,11 +449,9 @@ sudo journalctl -u akash -f
 
 ## Additional Resources
 
-- **Governance Proposal:** [Proposal #347 on Mintscan](https://www.mintscan.io/akash/proposals/347)
-- **Related Proposal:** [Proposal #346: Migrate the Akash Protocol to Solana](https://www.mintscan.io/akash/proposals/346)
-- **Specification:** [AEP-95: One-Way AKT Sink to Solana](https://github.com/akash-network/AEP/blob/main/spec/aep-95/README.md)
-- **Release:** [akash-network/node v2.2.0](https://github.com/akash-network/node/releases/tag/v2.2.0)
-- **Upgrade Info File:** [v2.2.0 info.json](https://raw.githubusercontent.com/akash-network/net/main/mainnet/upgrades/v2.2.0/info.json)
+- **Governance Proposal:** [Proposal #352 on Mintscan](https://www.mintscan.io/akash/proposals/352)
+- **Release:** [akash-network/node v2.3.0](https://github.com/akash-network/node/releases/tag/v2.3.0)
+- **Upgrade Info File:** [v2.3.0 info.json](https://raw.githubusercontent.com/akash-network/net/main/mainnet/upgrades/v2.3.0/info.json)
 - **GitHub:** [akash-network/node](https://github.com/akash-network/node)
 - **Block Explorer:** [Mintscan](https://www.mintscan.io/akash) | [ATOMScan](https://atomscan.com/akash) | [Arcturian](https://explorer.arcturian.tech/akash/staking)
 - **Discord:** [#validators channel](https://discord.akash.network)
