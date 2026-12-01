@@ -6,12 +6,14 @@ import { TERMS, usd } from "./terms";
 /**
  * One referral, month by month. The visitor picks what the referred person
  * pays by card each month; the timeline shows the 5% commission inside the
- * three-month window, the first-payment bonus (or why it doesn't apply), the
+ * three-month window, the first-payment bonus, the
  * hold (at least 30 days) that moves each commission into a later month, and the month
  * after the window, which earns nothing. An example, not a forecast.
  */
 
-const AMOUNTS = [10, 20, 50, 100, 250, 500];
+// Console's minimum card top-up is $20 (STANDARD_TOP_UP_MIN_AMOUNT_USD), so
+// every option here also qualifies the first payment for the bonus.
+const AMOUNTS = [20, 50, 100, 250, 500];
 const DEFAULT_AMOUNT = 100;
 const MONTHS = TERMS.windowMonths + 1;
 
@@ -19,10 +21,8 @@ export default function EarningsExample() {
   const [amount, setAmount] = useState(DEFAULT_AMOUNT);
   const name = useId();
 
-  const bonusApplies = amount >= TERMS.bonusMinPayment;
   const commission = amount * TERMS.rate;
-  const total =
-    commission * TERMS.windowMonths + (bonusApplies ? TERMS.bonus : 0);
+  const total = commission * TERMS.windowMonths + TERMS.bonus;
 
   const months = Array.from({ length: MONTHS }, (_, i) => {
     const n = i + 1;
@@ -31,7 +31,6 @@ export default function EarningsExample() {
       n,
       inWindow,
       commission: inWindow ? commission : 0,
-      bonus: n === 1 && bonusApplies ? TERMS.bonus : 0,
     };
   });
 
@@ -172,22 +171,8 @@ export default function EarningsExample() {
                         </span>
                       </p>
                       {m.n === 1 && (
-                        <p
-                          className={cn(
-                            "mt-0.5 text-xs tabular-nums",
-                            bonusApplies
-                              ? "text-background/80"
-                              : "text-background/60",
-                          )}
-                        >
-                          {bonusApplies ? (
-                            <>+{usd(TERMS.bonus, true)} first-payment bonus</>
-                          ) : (
-                            <>
-                              <s>{usd(TERMS.bonus)} bonus</s>: first payment
-                              under {usd(TERMS.bonusMinPayment)}
-                            </>
-                          )}
+                        <p className="mt-0.5 text-xs tabular-nums text-background/80">
+                          +{usd(TERMS.bonus, true)} first-payment bonus
                         </p>
                       )}
                     </>
