@@ -11,7 +11,7 @@ import { TERMS, usd } from "./terms";
  * after the window, which earns nothing. An example, not a forecast.
  */
 
-const AMOUNTS = [10, 20, 50, 100, 250, 500];
+const AMOUNTS = [20, 50, 100, 250, 500];
 const DEFAULT_AMOUNT = 100;
 const MONTHS = TERMS.windowMonths + 1;
 
