@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0B1120"/>
+  <circle cx="960" cy="140" r="240" fill="#0EA5E9" fill-opacity="0.12"/>
+  <circle cx="240" cy="520" r="220" fill="#22C55E" fill-opacity="0.10"/>
+  <rect x="88" y="130" width="1024" height="370" rx="28" fill="#111827" stroke="#1E293B" stroke-width="2"/>
+  <path d="M210 225L278 254V308C278 352 249 390 210 402C171 390 142 352 142 308V254L210 225Z" fill="#0F172A" stroke="#38BDF8" stroke-width="6"/>
+  <path d="M180 312L202 334L244 290" stroke="#22C55E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="330" y="275" fill="#F8FAFC" font-family="Inter,system-ui,sans-serif" font-size="52" font-weight="700">AllSwap Address Validator</text>
+  <text x="330" y="335" fill="#94A3B8" font-family="Inter,system-ui,sans-serif" font-size="28">Pre-Flight Multi-Chain Checksum, Memo/Tag &amp; Anti-Poisoning Security</text>
+  <text x="330" y="395" fill="#38BDF8" font-family="monospace" font-size="24">allswap.io/tools/address-validator  |  46+ Blockchains</text>
+</svg>
