@@ -173,12 +173,23 @@ This upgrade moves the Gateway to Envoy. It runs two short jobs around the switc
 2. **The switch:** the Gateway's class becomes `envoy`.
 3. **After the switch** (`akash-gateway-gateway-migration-switch`): waits until Envoy has created its proxies, stops the NGF controller and removes NGF's proxies, which frees the host ports, waits until Envoy serves the Gateway, then starts the hostname operator, which detects Envoy. **Tenant traffic is down from the moment NGF's proxies are removed until Envoy's start, a few seconds.**
 
+First check that the Gateway has no listeners Helm doesn't know about. Compare the live listeners with the ones in the release:
+
 ```bash
-cd /root/provider
+# live listeners
+kubectl -n akash-gateway get gateway akash-gateway -o jsonpath='{.spec.listeners[*].name}{"\n"}'
+# listeners in the Helm release
+helm -n akash-gateway get manifest akash-gateway \
+  | awk '/^kind: Gateway$/{g=1} /^---/{g=0} g && /^    - name: /{print $3}' | tr '\n' ' '; echo
+```
+
+If the live Gateway has listeners that the release doesn't, for example ones added with `kubectl patch`, the upgrade can drop them. Put the full list of listeners you want to keep (and their `tcpRoutes`) in a values file and add `-f` with it to the command below. Chart 1.2.0 also had a `tcp-5002` listener and TCPRoute that later charts dropped; the provider no longer needs port 5002, so let it go unless you rely on it.
+
+```bash
 helm upgrade akash-gateway akash/akash-gateway \
   -n akash-gateway \
   --version 1.3.0 \
-  -f provider.yaml \
+  --reset-then-reuse-values \
   --timeout 15m
 ```
 
@@ -267,7 +278,7 @@ kubectl -n nginx-gateway rollout status deployment ngf-nginx-gateway-fabric
 helm upgrade akash-gateway akash/akash-gateway \
   -n akash-gateway \
   --version 1.3.0 \
-  -f provider.yaml \
+  --reset-then-reuse-values \
   --set gateway.gatewayClassName=nginx \
   --set gateway.confirmClassChange=true
 
