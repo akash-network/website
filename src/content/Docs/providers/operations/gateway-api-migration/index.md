@@ -15,6 +15,8 @@ linkTitle: "Gateway API migration"
 description: "Migrate from ingress-nginx to NGINX Gateway Fabric and akash-gateway (TLS required in akash-gateway)"
 ---
 
+> **Provider v0.17 and later use Envoy Gateway.** This guide moves a provider from ingress-nginx to NGINX Gateway Fabric, which provider v0.17 requires before it can be upgraded: v0.17 has no ingress-nginx support. Run it with the provider charts you have today (19.x), then follow [Upgrade to provider v0.17 (Envoy Gateway)](/docs/providers/operations/envoy-gateway-migration). New providers install Envoy Gateway directly: see [Provider installation (prep)](/docs/providers/setup-and-installation/kubespray/provider-installation-prep).
+
 **Migrate from ingress-nginx to NGINX Gateway Fabric and the [akash-gateway](https://github.com/akash-network/helm-charts/tree/main/charts/akash-gateway) chart.** For a **new** cluster, use [Provider installation (prep)](/docs/providers/setup-and-installation/kubespray/provider-installation-prep) and [Provider installation (install)](/docs/providers/setup-and-installation/kubespray/provider-installation) end-to-end instead.
 
 **Time:** About 30–45 minutes of hands-on work, plus certificate wait time.
@@ -34,7 +36,7 @@ kubectl -n akash-gateway describe certificate wildcard-ingress
 
 **If you are not there yet**
 
-- **New cert-manager / first-time Let’s Encrypt for the provider** — Complete [Provider installation (prep) – STEP 9](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#step-9---lets-encrypt-cert-manager-and-tls-secrets). The [Provider installation (install)](/docs/providers/setup-and-installation/kubespray/provider-installation) document does not install cert-manager. If you are following the **full** prep doc in order, do [STEP 8 (Gateway API and NGF)](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#step-8---install-gateway-api-and-nginx-gateway-fabric) before STEP 9 so NGF and port **443** match what the Gateway stack needs, **or** install NGF only once: skip duplicate NGF work between prep and this guide’s [STEP 2](#step-2-install-nginx-gateway-fabric) below.
+- **New cert-manager / first-time Let’s Encrypt for the provider** — Complete [Provider installation (prep) – STEP 9](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#step-9---lets-encrypt-cert-manager-and-tls-secrets). The [Provider installation (install)](/docs/providers/setup-and-installation/kubespray/provider-installation) document does not install cert-manager. Skip prep STEP 8: it installs Envoy Gateway, and this guide installs NGF in [STEP 2](#step-2-install-nginx-gateway-fabric) below.
 
 - **cert-manager already on the cluster, but certificates for deployers are still attached to the old install (for example `ingress-nginx`)** — Run [TLS migration to Gateway API](/docs/providers/operations/tls-gateway-api-migration) first, then return here.
 
@@ -87,7 +89,7 @@ tcproutes.gateway.networking.k8s.io
 
 ## STEP 2: Install NGINX Gateway Fabric
 
-If you already installed NGINX Gateway Fabric from [Provider installation (prep) – STEP 8](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#step-8---install-gateway-api-and-nginx-gateway-fabric) with the same host ports and settings, **do not** install it again; continue at [STEP 3](#step-3-install-the-akash-gateway-gateway--tcproutes).
+If NGINX Gateway Fabric is already installed with the same host ports and settings, **do not** install it again; continue at [STEP 3](#step-3-install-the-akash-gateway-gateway--tcproutes).
 
 On your control plane node, save the following as `/root/provider/values-nginx-gateway-fabric.yaml`:
 

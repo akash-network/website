@@ -9,7 +9,7 @@ description: "Move Let’s Encrypt and TLS secrets from ingress-nginx into the a
 
 Use this guide when you **already run cert-manager** and certificates for the old stack (for example in `ingress-nginx`), and you need the **`wildcard-ingress-tls`** and **`akash-default-tls`** Secrets in **`akash-gateway`** for the [akash-gateway](https://github.com/akash-network/helm-charts/tree/main/charts/akash-gateway) chart.
 
-If you are **installing cert-manager for the first time**, do that in [Provider installation (prep) – STEP 9](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#step-9---lets-encrypt-cert-manager-and-tls-secrets) (after [STEP 8](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#step-8---install-gateway-api-and-nginx-gateway-fabric) if you are following the full prep doc in order), then continue with [Gateway API migration](/docs/providers/operations/gateway-api-migration).
+If you are **installing cert-manager for the first time**, do that in [Provider installation (prep) – STEP 9](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#step-9---lets-encrypt-cert-manager-and-tls-secrets), then continue with [Gateway API migration](/docs/providers/operations/gateway-api-migration).
 
 ---
 
