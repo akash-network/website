@@ -4,7 +4,7 @@ tags: ["Provider", "Installation", "Helm", "Setup"]
 weight: 3
 title: "Provider installation (preparation)"
 linkTitle: "Provider installation (prep)"
-description: "Prepare your wallet, provider.yaml, DNS, NGF, and Let’s Encrypt before installing the provider"
+description: "Prepare your wallet, provider.yaml, DNS, Envoy Gateway, and Let’s Encrypt before installing the provider"
 ---
 
 import TabsWrapper, { TabContent } from "@/components/ui/tabs";
@@ -575,132 +575,49 @@ Both should return your provider's public IP.
 
 ---
 
-## STEP 8 - Install Gateway API and NGINX Gateway Fabric
+## STEP 8 - Install Gateway API and Envoy Gateway
 
-Install the Kubernetes Gateway API and NGINX Gateway Fabric (NGF) with **port 443** in `hostPorts` so the data plane is ready to terminate HTTPS **after** you install the Akash Gateway chart. Next, complete [**STEP 9** – Let's Encrypt and cert-manager](#step-9---lets-encrypt-cert-manager-and-tls-secrets) to create TLS **Secrets** before you [`helm install akash-gateway` in the install guide](/docs/providers/setup-and-installation/kubespray/provider-installation#step-1---install-akash-gateway).
+Install the Kubernetes Gateway API and Envoy Gateway, the gateway that serves deployment traffic and the provider ports. Envoy runs as a DaemonSet on every node and binds host ports 80, 443, 8443 and 8444 once you [`helm install akash-gateway` in the install guide](/docs/providers/setup-and-installation/kubespray/provider-installation#step-1---install-akash-gateway). Next, complete [**STEP 9** – Let's Encrypt and cert-manager](#step-9---lets-encrypt-cert-manager-and-tls-secrets) to create the TLS **Secrets** the Gateway needs.
 
-### Install Gateway API CRDs
+> **Already running NGINX Gateway Fabric?** Don't install Envoy Gateway from here: follow [Upgrade to provider v0.17 (Envoy Gateway)](/docs/providers/operations/envoy-gateway-migration), which installs it next to NGF and moves traffic over.
+
+### Install Gateway API and Envoy Gateway CRDs
+
+Gateway API v1.6.1 (experimental channel, which includes `TCPRoute`) and the Envoy Gateway CRDs. Apply them server-side: some CRDs are too large for client-side apply.
 
 ```bash
-kubectl kustomize "https://github.com/nginx/nginx-gateway-fabric/config/crd/gateway-api/experimental?ref=v2.9.0" | kubectl apply --server-side -f -
+helm template eg-crds oci://docker.io/envoyproxy/gateway-crds-helm --version v1.9.3 \
+  --set crds.gatewayAPI.enabled=true \
+  --set crds.gatewayAPI.channel=experimental \
+  --set crds.envoyGateway.enabled=true \
+  | kubectl apply --server-side -f -
 ```
 
 Verify:
 
 ```bash
-kubectl get crd | grep gateway.networking.k8s.io
+kubectl get crd | grep -E "gateway.networking.k8s.io|gateway.envoyproxy.io"
 ```
 
-### Install NGINX Gateway Fabric
+### Install Envoy Gateway
 
-Save the following as `/root/provider/values-nginx-gateway-fabric.yaml`:
-
-```yaml
-# values-nginx-gateway-fabric.yaml
-nginxGateway:
-  gatewayClassName: nginx
-  gwAPIExperimentalFeatures:
-    enable: true
-  leaderElection:
-    enable: true
-  config:
-    logging:
-      level: info
-  snippets:
-    enable: true
-  resources:
-    requests:
-      cpu: 1000m
-      memory: 1Gi
-    limits:
-      cpu: 1000m
-      memory: 1Gi
-
-nginx:
-  kind: daemonSet
-  service:
-    type: ClusterIP
-  container:
-    hostPorts:
-      - port: 80
-        containerPort: 80
-      - port: 443
-        containerPort: 443
-      - port: 8443
-        containerPort: 8443
-      - port: 8444
-        containerPort: 8444
-      - port: 5002
-        containerPort: 5002
-    resources:
-      requests:
-        cpu: 1000m
-        memory: 1Gi
-      limits:
-        cpu: 1000m
-        memory: 1Gi
-```
-
-Install NGF (from `/root/provider`):
+Install the controller in **GatewayNamespace** mode, so Envoy runs in the Gateway's namespace (`akash-gateway`). Tenant network policies only allow traffic from that namespace.
 
 ```bash
-cd /root/provider
-
-helm install ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric \
-  --version 2.9.0 \
-  --create-namespace \
-  -n nginx-gateway \
-  -f values-nginx-gateway-fabric.yaml
+helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.9.3 \
+  -n envoy-gateway-system --create-namespace --skip-crds \
+  --set config.envoyGateway.provider.kubernetes.deploy.type=GatewayNamespace
 ```
 
 Verify:
 
 ```bash
-kubectl -n nginx-gateway get pods
+kubectl -n envoy-gateway-system get pods
 ```
 
-### Upgrade an existing NGINX Gateway Fabric install
+The `envoy-gateway` pod is `Running`. The Envoy proxies themselves start when the akash-gateway chart creates the Gateway.
 
-NGF 2.9.0 ships **nginx 1.31.9**, which fixes the [NGINX2Root](https://nginx2root.com) vulnerabilities (CVE-2026-123007 and four related CVEs). The main one is unauthenticated remote code execution over HTTP/2, which the provider gateway serves on port 443. **Every provider running an older NGF should upgrade.** Check your version with:
-
-```bash
-helm -n nginx-gateway list
-kubectl -n akash-gateway exec ds/akash-gateway-nginx -c nginx -- nginx -v
-```
-
-Helm never upgrades CRDs, so apply the Gateway API and NGF CRDs first. `--force-conflicts` lets server-side apply take over CRDs that an earlier version installed:
-
-```bash
-kubectl kustomize "https://github.com/nginx/nginx-gateway-fabric/config/crd/gateway-api/experimental?ref=v2.9.0" \
-  | kubectl apply --server-side --force-conflicts -f -
-kubectl apply --server-side --force-conflicts \
-  -f https://raw.githubusercontent.com/nginx/nginx-gateway-fabric/v2.9.0/deploy/crds.yaml
-```
-
-Then upgrade NGF with the same values file you installed with:
-
-```bash
-cd /root/provider
-
-helm upgrade ngf oci://ghcr.io/nginx/charts/nginx-gateway-fabric \
-  --version 2.9.0 \
-  -n nginx-gateway \
-  -f values-nginx-gateway-fabric.yaml \
-  --wait
-```
-
-The NGINX data plane DaemonSet restarts one node at a time, so open connections on each node are reset once. Wait for the rollout and check the result:
-
-```bash
-kubectl -n akash-gateway rollout status ds/akash-gateway-nginx
-kubectl -n akash-gateway exec ds/akash-gateway-nginx -c nginx -- nginx -v   # nginx/1.31.9
-kubectl -n akash-gateway get gateway akash-gateway                         # PROGRAMMED True
-kubectl get httproute,tcproute -A
-```
-
-> **Before upgrading:** if you changed the `NginxProxy` resource by hand (for example `kubectl patch` to add a security context), add the same change to `values-nginx-gateway-fabric.yaml` under `nginx.patches`, or the upgrade may drop it. Check with `kubectl -n nginx-gateway get nginxproxy -o yaml`.
-
-> The akash-gateway chart's `TCPRoute`s use `gateway.networking.k8s.io/v1alpha2`. Gateway API 1.7.0 still serves that version and prints a deprecation warning; you can ignore it.
+> The akash-gateway chart's `TCPRoute`s use `gateway.networking.k8s.io/v1alpha2`. Gateway API v1.6.1 still serves that version and prints a deprecation warning; you can ignore it.
 
 ---
 
@@ -708,7 +625,7 @@ kubectl get httproute,tcproute -A
 
 > **Required for all providers:** The [akash-gateway](https://github.com/akash-network/helm-charts/tree/main/charts/akash-gateway) chart terminates HTTPS for deployment traffic. You must run **cert-manager** and supply TLS Secrets **`wildcard-ingress-tls`** and **`akash-default-tls`**.
 
-- **NGF in [STEP 8](#step-8---install-gateway-api-and-nginx-gateway-fabric) already includes 443** in `hostPorts`.
+- **Envoy Gateway from [STEP 8](#step-8---install-gateway-api-and-envoy-gateway)** serves port 443 once the akash-gateway chart creates the Gateway.
 - **Do not** `helm install` the provider chart until you finish [Provider installation (install)](/docs/providers/setup-and-installation/kubespray/provider-installation) **STEP 1** (`akash-gateway`) and **STEP 2** (operators); the provider is **STEP 3** there.
 
 If you are migrating from ingress-nginx, see [TLS migration to Gateway API](/docs/providers/operations/tls-gateway-api-migration).
@@ -1047,13 +964,14 @@ Check service account has DNS admin permissions in GCP:
 
 ### Certificate Not Picked Up by Gateway
 
-After cert-manager has issued the certificate (`Ready: True`), NGINX Gateway Fabric may need to reload. Restart the NGF data plane so it picks up the new Secret:
+Envoy Gateway picks up a new or renewed Secret on its own. If HTTPS still serves the wrong certificate after cert-manager reports `Ready: True`, check that the HTTPS listeners resolved their Secrets:
 
 ```bash
-kubectl -n nginx-gateway rollout restart deployment -l app.kubernetes.io/name=nginx-gateway-fabric
+kubectl -n akash-gateway get gateway akash-gateway \
+  -o jsonpath='{range .status.listeners[*]}{.name}{"\t"}{range .conditions[?(@.type=="ResolvedRefs")]}{.status} {.message}{end}{"\n"}{end}'
 ```
 
-Wait a minute, then test HTTPS again.
+`https-wildcard` and `https-custom` must show `True`. Otherwise the Secret name or namespace doesn't match `wildcardCertificateSecret` / `defaultCertificateSecret` (namespace `akash-gateway`).
 
 ---
 
