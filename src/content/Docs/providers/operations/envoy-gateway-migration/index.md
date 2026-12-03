@@ -42,10 +42,10 @@ No firewall change: Envoy serves the same host ports as NGF (80, 443, 8443, 8444
 
 ## STEP 1: Install the Gateway API and Envoy Gateway CRDs
 
-Install the Envoy Gateway CRDs and Gateway API v1.6.1 (experimental channel, which includes `TCPRoute`), the version Envoy Gateway v1.9.3 is built against. Apply them server-side: some CRDs are too large for client-side apply. `--force-conflicts` lets server-side apply take over the Gateway API CRDs that NGF installed.
+Install the Envoy Gateway CRDs and Gateway API v1.6.1 (experimental channel, which includes `TCPRoute`), the version Envoy Gateway v1.9.4 is built against. Apply them server-side: some CRDs are too large for client-side apply. `--force-conflicts` lets server-side apply take over the Gateway API CRDs that NGF installed.
 
 ```bash
-helm template eg-crds oci://docker.io/envoyproxy/gateway-crds-helm --version v1.9.3 \
+helm template eg-crds oci://docker.io/envoyproxy/gateway-crds-helm --version v1.9.4 \
   --set crds.gatewayAPI.enabled=true \
   --set crds.gatewayAPI.channel=experimental \
   --set crds.envoyGateway.enabled=true \
@@ -69,7 +69,7 @@ kubectl -n akash-gateway get gateway akash-gateway
 Install the controller in **GatewayNamespace** mode, so Envoy runs in the Gateway's namespace (`akash-gateway`). Tenant network policies only allow traffic from that namespace.
 
 ```bash
-helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.9.3 \
+helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.9.4 \
   -n envoy-gateway-system --create-namespace --skip-crds \
   --set config.envoyGateway.provider.kubernetes.deploy.type=GatewayNamespace
 ```

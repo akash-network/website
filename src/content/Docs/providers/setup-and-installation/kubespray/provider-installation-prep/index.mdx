@@ -586,7 +586,7 @@ Install the Kubernetes Gateway API and Envoy Gateway, the gateway that serves de
 Gateway API v1.6.1 (experimental channel, which includes `TCPRoute`) and the Envoy Gateway CRDs. Apply them server-side: some CRDs are too large for client-side apply.
 
 ```bash
-helm template eg-crds oci://docker.io/envoyproxy/gateway-crds-helm --version v1.9.3 \
+helm template eg-crds oci://docker.io/envoyproxy/gateway-crds-helm --version v1.9.4 \
   --set crds.gatewayAPI.enabled=true \
   --set crds.gatewayAPI.channel=experimental \
   --set crds.envoyGateway.enabled=true \
@@ -604,7 +604,7 @@ kubectl get crd | grep -E "gateway.networking.k8s.io|gateway.envoyproxy.io"
 Install the controller in **GatewayNamespace** mode, so Envoy runs in the Gateway's namespace (`akash-gateway`). Tenant network policies only allow traffic from that namespace.
 
 ```bash
-helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.9.3 \
+helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.9.4 \
   -n envoy-gateway-system --create-namespace --skip-crds \
   --set config.envoyGateway.provider.kubernetes.deploy.type=GatewayNamespace
 ```
