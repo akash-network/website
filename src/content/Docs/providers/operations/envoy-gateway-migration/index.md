@@ -301,7 +301,7 @@ Differences:
 - SDL `http_options` are applied as Envoy settings:
   - `read_timeout` and `send_timeout` share one idle timeout per request, set to the larger of the two.
   - `next_timeout` is not applied.
-  - Retries apply to idempotent requests only, unless `next_cases` includes `non_idempotent`.
+  - Retries apply to idempotent requests only (for example `GET`, `HEAD`, `PUT`, `DELETE`); a `POST` is not retried.
   - `next_tries` is capped at 10.
   - The `timeout` and `invalid_header` retry cases are ignored.
   - `max_body_size` and the proxy buffer options are not applied.
