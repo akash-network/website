@@ -2,12 +2,12 @@
 aep: 37
 title: "Lease control API via GRPC"
 author: Artur Troian (@troian)
-status: Draft
+status: Final
 type: Standard
 category: Core
 created: 2024-12-01
 updated: 2025-07-07
-estimated-completion: 2026-02-28
+completed: 2026-02-28
 roadmap: minor
 ---
 

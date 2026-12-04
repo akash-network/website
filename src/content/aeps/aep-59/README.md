@@ -2,13 +2,12 @@
 aep: 59
 title: "Provider Notifications"
 author: Anil Murty (@anilmurty)
-status: Draft
+status: Abandoned
 type: Standard
 category: Interface
 created: 2024-01-05
 updated: 2025-07-30
-estimated-completion: 2026-05-31
-roadmap: major
+superseded-by: 86
 ---
 
 

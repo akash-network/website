@@ -2,13 +2,12 @@
 aep: 50
 title: Secrets Management
 author: Artur Troian (@troian) Adam Bozanich (@boz)
-status: Draft
+status: Abandoned
 type: Standard
 category: Core
 created: 2024-12-01
 updated: 2025-01-10
-estimated-completion: 2026-06-30
-roadmap: minor
+superseded-by: 92
 ---
 
 ## Summary
