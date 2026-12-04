@@ -2,13 +2,11 @@
 aep: 46
 title: "Spot Instances"
 author: Anil Murty (@anilmurty) Artur Troian (@troian)
-status: Draft
+status: Abandoned
 type: Standard
 category: Interface
 created: 2024-12-01
 updated: 2025-01-11
-estimated-completion: 2026-08-30
-roadmap: minor
 ---
 
 ## Motivation
