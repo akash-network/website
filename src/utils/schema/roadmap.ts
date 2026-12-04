@@ -6,6 +6,7 @@ export const roadmapSchema = defineCollection({
   schema: z.object({
     aep: z.number().optional(),
     title: z.string().optional(),
+    description: z.string().optional(),
     author: z.string().optional(),
     status: z.string().optional(),
     type: z.string().optional(),
