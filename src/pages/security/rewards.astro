@@ -1,0 +1,92 @@
+---
+import SecurityShell from "@/components/security/security-shell.astro";
+---
+
+<SecurityShell
+  title="Rewards"
+  description="How rewards work in the Overclock Labs security program: severity, strong reports and what isn't eligible."
+  current="rewards"
+>
+  <h1>Rewards</h1>
+
+  <p>
+    We reward valid, in-scope findings, and the amount depends on how much
+    real-world risk the issue carries. We look at each report on its own, so a
+    clear report with a working proof of concept tells us the risk faster and
+    puts you in a better spot.
+  </p>
+  <p>
+    <mark
+      >[TK: Tyler: keep "at our discretion" with no numbers, or publish a range
+      per severity below. Also payment currency and method.]</mark
+    >
+  </p>
+
+  <h2>Severity</h2>
+  <table>
+    <thead>
+      <tr><th>Severity</th><th>Examples</th><th>Reward</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Critical</td>
+        <td>
+          Remote code execution, authentication bypass, or large-scale access to
+          other users' data or funds
+        </td>
+        <td><mark>[TK]</mark></td>
+      </tr>
+      <tr>
+        <td>High</td>
+        <td>
+          Access to sensitive data, privilege escalation, or account takeover
+          affecting individual users
+        </td>
+        <td><mark>[TK]</mark></td>
+      </tr>
+      <tr>
+        <td>Medium</td>
+        <td>
+          Limited data exposure, stored XSS, or issues that need a lot of user
+          interaction
+        </td>
+        <td><mark>[TK]</mark></td>
+      </tr>
+      <tr>
+        <td>Low</td>
+        <td>
+          Minor issues with limited impact, or findings that need unlikely
+          conditions
+        </td>
+        <td><mark>[TK]</mark></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>What makes a strong report</h2>
+  <ul>
+    <li>
+      A clear proof of concept we can repeat, so we can confirm it without
+      guessing.
+    </li>
+    <li>
+      A realistic account of who is affected and how, so we can rate it fairly.
+    </li>
+    <li>
+      An original finding. The first clear report of an issue is the one that
+      gets rewarded.
+    </li>
+  </ul>
+
+  <h2>Not eligible</h2>
+  <ul>
+    <li>Duplicates of an issue someone already reported.</li>
+    <li>Anything out of scope.</li>
+    <li>Issues with no real impact shown.</li>
+  </ul>
+
+  <p>
+    Rewards are paid at Overclock Labs' sole discretion.
+    <mark>[TK: security: keep as is, or soften]</mark>
+  </p>
+</SecurityShell>
