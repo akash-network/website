@@ -1,3 +1,9 @@
+// Draws a roadmap card from the data that card.ts builds: Satori lays the card out as SVG and sharp
+// turns that into a 1200x630 WebP. Satori cannot use the site's variable font, so the fonts are the
+// static WOFF files of @fontsource/geist and @fontsource/geist-mono. Every file is read through
+// package resolution or from a path joined to process.cwd(), because paths built from
+// import.meta.url break inside `astro build`. texture.jpg is a generated stand-in for the
+// designer's texture.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -39,8 +45,14 @@ const logoPaths = [
   ...readFileSync(
     path.join(process.cwd(), "src/assets/akash-logo.svg"),
     "utf8",
-  ).matchAll(/<path d="([^"]+)"/g),
+  ).matchAll(/<path\b[^>]*?\sd="([^"]+)"/g),
 ].map((match) => match[1]);
+// The logo is 3 paths for the mark followed by 5 paths for the wordmark.
+if (logoPaths.length !== 8) {
+  throw new Error(
+    `src/assets/akash-logo.svg has ${logoPaths.length} paths where the roadmap card expects 8 (3 for the mark and 5 for the wordmark). Update the split in src/lib/roadmap-card/render.ts.`,
+  );
+}
 const markPaths = logoPaths.slice(0, 3);
 const wordPaths = logoPaths.slice(3);
 
@@ -155,16 +167,21 @@ function cardTree(card: RoadmapCard) {
     },
     card.eyebrow,
   );
-  // textWrap: "balance" applies only when the element holds plain text.
+  // textWrap: "balance" applies only when the element holds plain text. lineClamp needs
+  // display: "block". It keeps a title that wraps past its tier's line limit from pushing the chip
+  // row off the card, and wordBreak keeps a long unbroken word inside the right padding.
   const title = h(
     "h1",
     {
+      display: "block",
       margin: 0,
       fontSize: card.titleFontSize,
       fontWeight: 700,
       letterSpacing: "-0.028em",
       lineHeight: 1.02,
       textWrap: "balance",
+      lineClamp: card.titleMaxLines,
+      wordBreak: "break-word",
     },
     card.title,
   );

@@ -93,22 +93,42 @@ test("a card with no category and no fields still renders", async () => {
   assert.equal(meta.width, 1200);
 });
 
-// The header row ends at y=177. Between the mark (ends at x=204) and the wordmark (starts at x=998)
-// that row must stay empty. A text block that grows too tall climbs into it.
-// The three titles cover two lines at 68px, three lines at 68px, and a shortened title at 56px.
-test("long titles never climb into the header row", async () => {
-  const titles = [
-    "Console Split: Managed Platform and Self-Custodial Air",
-    "Hardware Verification for Confidential Compute Providers on Akash Network",
-    "Decentralized Provider Attestation ".repeat(6).trim(),
-  ];
-  for (const title of titles) {
+// The chip row ends at y=564, and below it only the background may be drawn. A title that wraps
+// to more lines than its size allows keeps the text block under the header and pushes the chip
+// row down, so the status chip is the first thing to leave the card. The first three titles cover
+// two lines at 68px, three lines at 68px and a shortened title at 56px. The two all-caps titles
+// wrap to three lines at 84px and to five lines at 68px unless the title is clamped.
+const longTitles = [
+  "Console Split: Managed Platform and Self-Custodial Air",
+  "Hardware Verification for Confidential Compute Providers on Akash Network",
+  "Decentralized Provider Attestation ".repeat(6).trim(),
+  "AKASH MAINNET UPGRADE: COSMOS SDK V0.53",
+  "DECENTRALIZED INFRASTRUCTURE INTEROPERABILITY AUTHENTICATION CONFIGURATION",
+];
+for (const title of longTitles) {
+  test(`the chip row stays in place under "${title}"`, async () => {
     const image = await renderRoadmapCard(
       buildRoadmapCard("aep-200", { title, roadmap: "major" }, NOW),
     );
     assert.ok(
-      (await maxBrightness(image, 215, 110, 770, 67)) < 110,
-      `title reaches the header: ${title}`,
+      (await maxBrightness(image, 60, 566, 640, 64)) < 110,
+      "something is drawn below the chip row",
     );
-  }
+    assert.ok(
+      (await maxBrightness(image, 66, 496, 260, 68)) > 230,
+      "the status chip is not in its place",
+    );
+  });
+}
+
+// The content ends at x=1138. A word wider than the card must break before it reaches the edge.
+test("a long unbroken word stays inside the right padding", async () => {
+  const image = await renderRoadmapCard(
+    buildRoadmapCard(
+      "aep-200",
+      { title: "ConfidentialComputeAttestation", roadmap: "major" },
+      NOW,
+    ),
+  );
+  assert.ok((await maxBrightness(image, 1142, 180, 58, 380)) < 110);
 });

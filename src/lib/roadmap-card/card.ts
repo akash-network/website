@@ -1,3 +1,12 @@
+// Turns the frontmatter of a roadmap item into the data for its social card: the title and its
+// size, the status chip, the alt text and a version hash. render.ts draws the card from this data.
+// The images are emitted by src/pages/meta-images/roadmap/[slug].webp.ts and used in the meta tags
+// of src/pages/roadmap/[slug]/index.astro. To look at one card, run `npm run dev` and open
+// /meta-images/roadmap/aep-N.webp. To run the tests, run this command from the repo root:
+// node --experimental-strip-types --test src/lib/roadmap-card/*.test.ts
+// Node runs these files directly, so they use relative imports that end in .ts.
+// The title size tiers also set how many lines a title may take, which keeps the chip row on the
+// card. Bump CARD_TEMPLATE_VERSION whenever the layout changes.
 import { createHash } from "node:crypto";
 
 export const CARD_WIDTH = 1200;
@@ -34,6 +43,7 @@ export interface RoadmapCard {
   eyebrow: string;
   title: string;
   titleFontSize: number;
+  titleMaxLines: number;
   status: CardStatus;
   category?: string;
   alt: string;
@@ -80,22 +90,50 @@ export function getCardStatus(input: RoadmapCardInput, now: Date): CardStatus {
     return { state: "in-development", label: "In development" };
   }
 
-  const firstWord = input.status?.trim().split(/\s+/)[0];
-  return { state: "proposal", label: firstWord || "Proposal" };
+  // A status such as "Final (Core)" reads "Final" on the chip.
+  const proposal = input.status?.replace(/\([^()]*\)\s*$/, "").trim();
+  return { state: "proposal", label: proposal || "Proposal" };
+}
+
+interface TitleTier {
+  maxLength: number;
+  fontSize: number;
+  maxLines: number;
+}
+
+// The title may be at most 225px tall, the room between the header and the chip row. At a line
+// height of 1.02 that holds two lines at 92px and 84px, and three lines at 68px and 56px.
+// render.ts clamps the title to its tier's line limit, so the size and the limit live together.
+const TITLE_TIERS: TitleTier[] = [
+  { maxLength: 24, fontSize: 92, maxLines: 2 },
+  { maxLength: 40, fontSize: 84, maxLines: 2 },
+  { maxLength: 80, fontSize: 68, maxLines: 3 },
+  { maxLength: Infinity, fontSize: 56, maxLines: 3 },
+];
+
+function titleTier(title: string): TitleTier {
+  return TITLE_TIERS.find(
+    (tier) => title.length <= tier.maxLength,
+  ) as TitleTier;
 }
 
 export function titleFontSize(title: string): number {
-  if (title.length <= 24) return 92;
-  if (title.length <= 40) return 84;
-  if (title.length <= 80) return 68;
-  return 56;
+  return titleTier(title).fontSize;
 }
+
+export function titleMaxLines(title: string): number {
+  return titleTier(title).maxLines;
+}
+
+// A shortened title is cut at its last space only when that space comes late enough to keep about
+// half of the title. Otherwise one long token would leave only a few characters, such as "AEP:…".
+const MIN_WORD_CUT_INDEX = 48;
 
 function shortenTitle(title: string): string {
   if (title.length <= MAX_TITLE_LENGTH) return title;
   const head = title.slice(0, MAX_TITLE_LENGTH - 1);
   const lastSpace = head.lastIndexOf(" ");
-  const cut = lastSpace > 0 ? head.slice(0, lastSpace) : head;
+  const cut = lastSpace >= MIN_WORD_CUT_INDEX ? head.slice(0, lastSpace) : head;
   return `${cut.trimEnd()}…`;
 }
 
@@ -129,6 +167,7 @@ export function buildRoadmapCard(
     eyebrow: `Roadmap · ${aep}`,
     title,
     titleFontSize: titleFontSize(title),
+    titleMaxLines: titleMaxLines(title),
     status,
     ...(category ? { category } : {}),
     alt: `${title}. Akash roadmap item ${aep}. ${statusText}.`,
@@ -140,6 +179,9 @@ export function roadmapCardImagePath(card: RoadmapCard): string {
   return `/meta-images/roadmap/${card.slug}.webp?v=${card.version}`;
 }
 
+// This table mirrors the latin unicode-range of @fontsource/geist and @fontsource/geist-mono 5.3.0.
+// It is an upper bound: a few code points inside it, such as U+2011, have no glyph in the fonts,
+// so the check can miss them. Update the table whenever the fonts change.
 const SUPPORTED_RANGES: Array<[number, number]> = [
   [0x0000, 0x00ff],
   [0x0131, 0x0131],

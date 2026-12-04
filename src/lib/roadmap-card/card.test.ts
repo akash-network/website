@@ -7,6 +7,7 @@ import {
   roadmapCardImagePath,
   roadmapSlug,
   titleFontSize,
+  titleMaxLines,
   unsupportedGlyphs,
 } from "./card.ts";
 
@@ -83,6 +84,18 @@ test("an item off the roadmap shows its proposal status", () => {
   );
 });
 
+// AEP-1 documents Draft, Last Call, Accepted, Final, Active, Abandoned, Rejected and Superseded.
+test("the proposal label keeps the whole status without its parenthetical", () => {
+  const label = (status: string) => getCardStatus({ status }, NOW).label;
+  assert.equal(label("Final (Core)"), "Final");
+  assert.equal(label("Final (core)"), "Final");
+  assert.equal(label("Draft"), "Draft");
+  assert.equal(label("Last Call"), "Last Call");
+  assert.equal(label("  Draft  "), "Draft");
+  assert.equal(label(""), "Proposal");
+  assert.equal(label("(Core)"), "Proposal");
+});
+
 test("a date parsed in local time lands in the right quarter", () => {
   const status = getCardStatus(
     { "estimated-completion": new Date(2027, 7, 15), roadmap: "major" },
@@ -100,11 +113,21 @@ test("title size steps down with length", () => {
   assert.equal(titleFontSize("x".repeat(81)), 56);
 });
 
+test("each title size carries the number of lines that fit", () => {
+  assert.equal(titleMaxLines("x".repeat(24)), 2);
+  assert.equal(titleMaxLines("x".repeat(25)), 2);
+  assert.equal(titleMaxLines("x".repeat(40)), 2);
+  assert.equal(titleMaxLines("x".repeat(41)), 3);
+  assert.equal(titleMaxLines("x".repeat(80)), 3);
+  assert.equal(titleMaxLines("x".repeat(81)), 3);
+});
+
 test("README entries are recognized and mapped to slugs", () => {
   assert.equal(isRoadmapReadme("aep-97/readme"), true);
   assert.equal(isRoadmapReadme("aep-97/README"), true);
   assert.equal(isRoadmapReadme("aep-82/implementation"), false);
   assert.equal(isRoadmapReadme("aep-79/doc/00-executive-summary"), false);
+  assert.equal(isRoadmapReadme("aep-79/doc/readme"), false);
   assert.equal(roadmapSlug("aep-97/readme"), "aep-97");
 });
 
@@ -123,6 +146,7 @@ test("a full card is assembled from frontmatter", () => {
   assert.equal(card.eyebrow, "Roadmap · AEP-97");
   assert.equal(card.title, "Quantum Proofing Akash");
   assert.equal(card.titleFontSize, 92);
+  assert.equal(card.titleMaxLines, 2);
   assert.equal(card.category, "Core");
   assert.equal(
     card.alt,
@@ -156,6 +180,21 @@ test("a very long title is shortened at a word boundary", () => {
   assert.doesNotMatch(title, /\s…$/);
   assert.ok(long.startsWith(title.slice(0, -1)));
   assert.equal(size, 56);
+});
+
+test("a long title with no late space is cut at the length limit", () => {
+  const noSpace = buildRoadmapCard("aep-200", { title: "x".repeat(200) }, NOW);
+  assert.equal(noSpace.title.length, 96);
+  assert.ok(noSpace.title.endsWith("…"));
+
+  const earlySpace = buildRoadmapCard(
+    "aep-200",
+    { title: `AEP: ${"x".repeat(150)}` },
+    NOW,
+  );
+  assert.equal(earlySpace.title.length, 96);
+  assert.ok(earlySpace.title.startsWith("AEP: "));
+  assert.ok(earlySpace.title.endsWith("…"));
 });
 
 test("the version changes only when the card would look different", () => {
