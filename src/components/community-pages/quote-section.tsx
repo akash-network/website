@@ -4,7 +4,7 @@ export function QuoteSection() {
             <div className="mx-auto flex max-w-6xl flex-col items-center gap-8">
                 <blockquote className="text-center font-instrument italic leading-relaxed text-foreground text-[32px] lg:text-[48px] lg:leading-[1.3]">
                     "Bull market, bear market, it doesn&apos;t matter.
-                    495 open-source contributors averaging 67 commits per week build Akash regardless of market conditions. Akash is the People&apos;s Supercloud and I&apos;m credibly proud of the $AKT community."
+                    495 open-source contributors averaging 67 commits per week build Akash regardless of market conditions. Akash is the People&apos;s Supercloud and I&apos;m incredibly proud of the $AKT community."
                 </blockquote>
                 <div className="flex flex-col items-center">
                     <p className="text-lg font-semibold text-foreground">Greg Osuri</p>
