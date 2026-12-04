@@ -25,11 +25,9 @@ import SecurityShell from "@/components/security/security-shell.astro";
   <ul>
     <li>
       We acknowledge every report, so you know it reached a person.
-      <mark>[TK: acknowledgement time, e.g. within N business days, or cut]</mark>
     </li>
     <li>
       We keep you updated while we investigate and fix it.
-      <mark>[TK: update cadence, or cut]</mark>
     </li>
     <li>
       We don't pursue or support legal action against researchers who act in
@@ -37,10 +35,6 @@ import SecurityShell from "@/components/security/security-shell.astro";
     </li>
     <li>
       We'll agree disclosure timing with you.
-      <mark
-        >[TK: add "so the fix ships before the details go public" only if
-        security commits to it]</mark
-      >
     </li>
   </ul>
 
@@ -62,18 +56,10 @@ import SecurityShell from "@/components/security/security-shell.astro";
 
   <h2>Questions</h2>
 
-  <h3>Do I need to ask before I start testing?</h3>
-  <p>
-    No, as long as you stay inside Scope and follow the rules. If you're unsure
-    whether something is allowed, ask through the report form first.
-    <mark>[TK: security: confirm no pre-approval is needed, or cut]</mark>
-  </p>
-
   <h3>Is the Akash chain, provider software or the akash.network website in scope?</h3>
   <p>
     Not right now. Only <code>console.akash.network</code> and
     <code>akashml.com</code> are in scope, so findings elsewhere aren't eligible.
-    <mark>[TK: Tyler: confirm, or update if scope grows]</mark>
   </p>
 
   <h3>I found someone else's data while testing. What do I do?</h3>
@@ -85,8 +71,8 @@ import SecurityShell from "@/components/security/security-shell.astro";
   <h3>How much will I get paid?</h3>
   <p>
     It depends on severity and real-world impact, and we look at each report on
-    its own.
-    <mark>[TK: amounts or ranges if published; payment currency and method]</mark>
+    its own. Amounts aren't published, and rewards are at Overclock Labs'
+    discretion.
   </p>
 
   <h3>Two people reported the same bug. Who gets the reward?</h3>
@@ -95,24 +81,13 @@ import SecurityShell from "@/components/security/security-shell.astro";
     duplicates.
   </p>
 
-  <h3>Can I write about what I found?</h3>
-  <p>
-    Talk to us first. We'll agree disclosure timing with you.
-    <mark
-      >[TK: security: whether researchers may publish after a fix, and on what
-      terms; credit on a hall of fame page, only if one exists]</mark
-    >
-  </p>
-
   <h3>How long until I hear back?</h3>
   <p>
     You get a reference number and an email as soon as you submit.
-    <mark>[TK: response time for a human reply]</mark>
   </p>
 
   <h3>Who reads my report?</h3>
   <p>
     The Overclock Labs security team.
-    <mark>[TK: security: confirm wording]</mark>
   </p>
 </SecurityShell>

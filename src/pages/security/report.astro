@@ -1,9 +1,8 @@
 ---
 import SecurityShell from "@/components/security/security-shell.astro";
 
-// [TK: Tyler / security: the live report form URL. The form itself runs
-// outside this repo, so this page links to it.]
-const REPORT_FORM_URL = "#";
+// The report form runs on the Overclock Labs security site, outside this repo.
+const REPORT_FORM_URL = "https://overclock-security.akash-network.workers.dev/report";
 ---
 
 <SecurityShell
@@ -20,7 +19,6 @@ const REPORT_FORM_URL = "#";
 
   <p>
     <a href={REPORT_FORM_URL}><strong>Open the report form</strong></a>
-    <mark>[TK: form URL]</mark>
   </p>
 
   <h2>What the form asks for</h2>
@@ -62,16 +60,8 @@ const REPORT_FORM_URL = "#";
 
   <h2>After you submit</h2>
   <p>
-    Thanks, we have it. You'll get a reference number. Keep it handy, because
-    we'll use it in every email about this report.
-    <mark>[TK: what happens next and when, e.g. a reply within N business days]</mark>
-  </p>
-
-  <h2>Prefer email?</h2>
-  <p>
-    <mark
-      >[TK: Tyler / security: confirm whether email reports are welcome, and the
-      final address and domain.]</mark
-    >
+    You'll get a reference number and an email confirming we have your
+    report. Keep the number handy, because we use it in every email about
+    your report.
   </p>
 </SecurityShell>

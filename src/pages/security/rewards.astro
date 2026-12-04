@@ -13,19 +13,14 @@ import SecurityShell from "@/components/security/security-shell.astro";
     We reward valid, in-scope findings, and the amount depends on how much
     real-world risk the issue carries. We look at each report on its own, so a
     clear report with a working proof of concept tells us the risk faster and
-    puts you in a better spot.
-  </p>
-  <p>
-    <mark
-      >[TK: Tyler: keep "at our discretion" with no numbers, or publish a range
-      per severity below. Also payment currency and method.]</mark
-    >
+    puts you in a better spot. Amounts aren't published, and rewards are at
+    Overclock Labs' discretion.
   </p>
 
   <h2>Severity</h2>
   <table>
     <thead>
-      <tr><th>Severity</th><th>Examples</th><th>Reward</th></tr>
+      <tr><th>Severity</th><th>Examples</th></tr>
     </thead>
     <tbody>
       <tr>
@@ -34,7 +29,6 @@ import SecurityShell from "@/components/security/security-shell.astro";
           Remote code execution, authentication bypass, or large-scale access to
           other users' data or funds
         </td>
-        <td><mark>[TK]</mark></td>
       </tr>
       <tr>
         <td>High</td>
@@ -42,7 +36,6 @@ import SecurityShell from "@/components/security/security-shell.astro";
           Access to sensitive data, privilege escalation, or account takeover
           affecting individual users
         </td>
-        <td><mark>[TK]</mark></td>
       </tr>
       <tr>
         <td>Medium</td>
@@ -50,7 +43,6 @@ import SecurityShell from "@/components/security/security-shell.astro";
           Limited data exposure, stored XSS, or issues that need a lot of user
           interaction
         </td>
-        <td><mark>[TK]</mark></td>
       </tr>
       <tr>
         <td>Low</td>
@@ -58,7 +50,6 @@ import SecurityShell from "@/components/security/security-shell.astro";
           Minor issues with limited impact, or findings that need unlikely
           conditions
         </td>
-        <td><mark>[TK]</mark></td>
       </tr>
     </tbody>
   </table>
@@ -84,9 +75,4 @@ import SecurityShell from "@/components/security/security-shell.astro";
     <li>Anything out of scope.</li>
     <li>Issues with no real impact shown.</li>
   </ul>
-
-  <p>
-    Rewards are paid at Overclock Labs' sole discretion.
-    <mark>[TK: security: keep as is, or soften]</mark>
-  </p>
 </SecurityShell>
