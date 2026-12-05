@@ -3,11 +3,11 @@ aep: 92
 title: "Console: Data Persistence and Secrets"
 description: "Move per-user data from browser storage into the Console database and store deployment secrets sealed under a KMS-backed key hierarchy"
 author: Maxime Beauchamp (@baktun14) Serhii Stotskyi (@stalniy)
-status: Draft
+status: Final
 type: Standard
 category: Interface
 created: 2026-09-04
-estimated-completion: 2026-12-31
+completed: 2026-11-15
 discussions-to: https://github.com/orgs/akash-network/discussions
 roadmap: major
 requires: 63, 84

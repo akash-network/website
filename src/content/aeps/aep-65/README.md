@@ -2,12 +2,12 @@
 aep: 65
 title: "Confidential Computing"
 author: Anil Murty (@anilmurty)
-status: Draft
+status: Final
 type: Standard
 category: Core
 created: 2025-05-14
 updated: 2025-05-14
-estimated-completion: 2026-7-31
+completed: 2026-10-31
 roadmap: major
 ---
 

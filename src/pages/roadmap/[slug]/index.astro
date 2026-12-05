@@ -5,6 +5,15 @@ import TopMargin from "@/components/ui/top-margin.astro";
 import Layout from "@/layouts/layout.astro";
 import { docsProseClasses } from "@/lib/docs-prose-classes";
 import {
+  BUILD_TIME,
+  buildRoadmapCard,
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  isRoadmapReadme,
+  roadmapCardImagePath,
+  roadmapSlug,
+} from "@/lib/roadmap-card/card";
+import {
   getRelevantDate,
   getRoadmapYear,
   sortRoadmapsByDate,
@@ -17,8 +26,8 @@ export async function getStaticPaths() {
   // supporting docs (e.g. aep-86/IMPLEMENTATION.md). The /roadmap/<aep> route
   // renders the README; the supporting docs share the same `aep-N` slug, so we
   // keep only the README entry to avoid duplicate route params.
-  const sortedRoadmaps = sortRoadmapsByDate(roadmaps).filter(
-    (roadmap) => roadmap.id.split("/").pop()?.toLowerCase() === "readme",
+  const sortedRoadmaps = sortRoadmapsByDate(roadmaps).filter((roadmap) =>
+    isRoadmapReadme(roadmap.id),
   );
   return sortedRoadmaps.map((roadmap) => {
     const nextIndex = sortedRoadmaps.findIndex((r) => r.id === roadmap.id);
@@ -34,6 +43,11 @@ export async function getStaticPaths() {
 }
 
 const { roadmap, nextRoadmap } = Astro.props;
+const card = buildRoadmapCard(
+  roadmapSlug(roadmap.id),
+  roadmap.data,
+  BUILD_TIME,
+);
 const { Content } = await render(roadmap);
 const year = getRoadmapYear(roadmap);
 
@@ -79,7 +93,17 @@ const estimatedCompletion =
 const completionDate = roadmap.data["completed"]?.toLocaleDateString();
 ---
 
-<Layout title={roadmap.data.title ?? ""} image="/meta-images/roadmap.webp">
+<Layout
+  title={roadmap.data.title ?? ""}
+  description={roadmap.data.description}
+  image={roadmapCardImagePath(card)}
+>
+  <Fragment slot="head">
+    <meta property="og:image:width" content={String(CARD_WIDTH)} />
+    <meta property="og:image:height" content={String(CARD_HEIGHT)} />
+    <meta property="og:image:alt" content={card.alt} />
+    <meta name="twitter:image:alt" content={card.alt} />
+  </Fragment>
   <TopMargin readable className="flex flex-col gap-10 md:gap-16">
     <div class="flex items-center gap-3 text-para">
       <a href={`/roadmap/${year}`} class="hidden md:block"
