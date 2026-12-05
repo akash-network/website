@@ -1,0 +1,67 @@
+---
+import SecurityShell from "@/components/security/security-shell.astro";
+
+// The report form runs on the Overclock Labs security site, outside this repo.
+const REPORT_FORM_URL = "https://overclock-security.akash-network.workers.dev/report";
+---
+
+<SecurityShell
+  title="Report a vulnerability"
+  description="Report a security vulnerability in Akash Console or AkashML to Overclock Labs."
+  current="report"
+>
+  <h1>Report a vulnerability</h1>
+
+  <p>
+    Tell us what you found and how to reproduce it. You'll get a reference
+    number and an email confirming we have it, so you can follow up any time.
+  </p>
+
+  <p>
+    <a href={REPORT_FORM_URL}><strong>Open the report form</strong></a>
+  </p>
+
+  <h2>What the form asks for</h2>
+  <ul>
+    <li>
+      <strong>Your email</strong> (required). We use it to confirm your report
+      and follow up with questions.
+    </li>
+    <li>
+      <strong>Name or handle</strong> (optional). How you'd like to be credited,
+      if you want credit.
+    </li>
+    <li><strong>Title</strong> (required). One line that sums up the issue.</li>
+    <li>
+      <strong>Affected asset</strong> (required). Pick
+      <code>console.akash.network</code>, <code>akashml.com</code>, or "Other /
+      not sure".
+    </li>
+    <li>
+      <strong>Severity you'd give it</strong> (required). Critical, High, Medium
+      or Low. We'll confirm the final rating.
+    </li>
+    <li>
+      <strong>Details</strong> (required). Steps to reproduce, what an attacker
+      could do with it, and any fix ideas. Include requests, URLs or payloads
+      where they help.
+    </li>
+    <li>
+      <strong>Attachments</strong> (optional). Proof of concept, screenshots or
+      video. Up to 10 files and 25 MB in total. For anything bigger, share a
+      link.
+    </li>
+    <li>
+      A checkbox to confirm you've read the
+      <a href="/security/rules/">Rules and safe harbor</a> and that the issue
+      reproduces on an in-scope asset.
+    </li>
+  </ul>
+
+  <h2>After you submit</h2>
+  <p>
+    You'll get a reference number and an email confirming we have your
+    report. Keep the number handy, because we use it in every email about
+    your report.
+  </p>
+</SecurityShell>

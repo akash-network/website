@@ -1,0 +1,54 @@
+---
+import Layout from "@/layouts/layout.astro";
+import TopMargin from "@/components/ui/top-margin.astro";
+import { proseClasses } from "@/lib/prose-classes";
+
+type Props = {
+  title: string;
+  description: string;
+  current: "overview" | "scope" | "rules" | "rewards" | "report";
+};
+
+const { title, description, current } = Astro.props;
+
+const nav = [
+  { id: "overview", label: "Overview", href: "/security/" },
+  { id: "scope", label: "Scope", href: "/security/scope/" },
+  { id: "rules", label: "Rules and safe harbor", href: "/security/rules/" },
+  { id: "rewards", label: "Rewards", href: "/security/rewards/" },
+  { id: "report", label: "Report", href: "/security/report/" },
+];
+---
+
+<Layout title={`${title} | Security`} description={description} noIndex>
+  <TopMargin>
+    <div class="mx-auto w-full max-w-[50rem]">
+      <p class="text-sm font-medium text-para">Overclock Labs Security</p>
+
+      <nav
+        aria-label="Security pages"
+        class="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-b pb-4 text-sm"
+      >
+        {
+          nav.map((item) => (
+            <a
+              href={item.href}
+              aria-current={item.id === current ? "page" : undefined}
+              class={
+                item.id === current
+                  ? "font-semibold text-foreground"
+                  : "text-para hover:text-foreground"
+              }
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <article class={`${proseClasses} mt-6`}>
+        <slot />
+      </article>
+    </div>
+  </TopMargin>
+</Layout>

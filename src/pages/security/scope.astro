@@ -1,0 +1,61 @@
+---
+import SecurityShell from "@/components/security/security-shell.astro";
+---
+
+<SecurityShell
+  title="Scope"
+  description="What you can test in the Overclock Labs security program: Akash Console and AkashML."
+  current="scope"
+>
+  <h1>What you can test</h1>
+
+  <p>
+    Two web apps are in scope right now. Anything not on this list is out of
+    scope, which means it isn't eligible for a reward and isn't covered by safe
+    harbor.
+  </p>
+
+  <h2>In scope</h2>
+  <table>
+    <thead>
+      <tr><th>Asset</th><th>What it is</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>console.akash.network</code></td>
+        <td>Akash Console, the web app for deploying on Akash</td>
+      </tr>
+      <tr>
+        <td><code>akashml.com</code></td>
+        <td>AkashML, the web app for running AI models on Akash</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Out of scope</h2>
+  <p>These findings aren't eligible, even on an in-scope asset:</p>
+  <ul>
+    <li>Denial of service, volumetric attacks, rate-limit tests or load tests.</li>
+    <li>
+      Social engineering, phishing, or physical attacks on staff, users or
+      offices.
+    </li>
+    <li>Raw scanner output without a working, repeatable exploit.</li>
+    <li>
+      Missing security headers or best-practice notes that don't show real
+      impact.
+    </li>
+    <li>
+      Issues that only affect unsupported or end-of-life browsers or software.
+    </li>
+    <li>Bugs in third-party services that Overclock Labs doesn't run.</li>
+  </ul>
+
+  <h2>Testing boundaries</h2>
+  <p>
+    Only test the assets above, and only with accounts you own or have clear
+    permission to use. Don't access, change or delete data that isn't yours.
+    Once you've shown the issue is real, stop there, so nobody else is affected
+    while we fix it.
+  </p>
+</SecurityShell>
