@@ -82,7 +82,7 @@ Memory bandwidth matters most for serving, because every generation step reads t
 
 Neither is faster across the board. TPUs are strongest in very large training runs on one interconnect; GPUs usually lead when a model needs custom kernels or new operations, or runs on a few chips.
 
-For training, the fabric between chips matters as much as the chips. Google says Pathways and JAX can drive more than 1 million TPU chips in a single training cluster. The TorchTPU team at Google and Meta reports TorchTitan training Llama 3 405B on 1,024 Ironwood chips at over 50% MFU (model FLOPs utilization, the share of the chips' peak compute the run actually uses), a vendor-reported result.
+For training, the fabric between chips matters as much as the chips. Google says Pathways and JAX can drive more than 1 million TPU chips in a single training cluster. The TorchTPU team at Google and Meta reports TorchTitan running Llama 3 405B on 1,024 Ironwood chips, in BF16 with an 8K-token context window, at over 50% MFU (model FLOPs utilization, the share of the chips' peak compute the run actually uses), a vendor-reported result.
 
 For inference, speed depends on memory bandwidth, batch size and serving software maturity. vLLM and SGLang now run on TPUs, but new open models usually ship GPU kernels first, so a fresh release is often easier to run fast on NVIDIA hardware. Our guide to [what determines LLM inference speed](/the-bid/what-actually-determines-llm-inference-speed-2026/) covers the factors.
 
