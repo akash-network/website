@@ -70,7 +70,7 @@ const siteUrl = "https://akash.network";
 const postUrl = new URL(`/the-bid/${post.id}/`, Astro.site).toString();
 const listingUrl = new URL("/the-bid/", Astro.site).toString();
 const faqs = extractFaqs(post.body ?? "");
-const cta = bidCta(post.data.title);
+const cta = bidCta(post.data.title, { reserve: post.data.ctaReserve });
 
 const jsonLd = {
   "@context": "https://schema.org",
