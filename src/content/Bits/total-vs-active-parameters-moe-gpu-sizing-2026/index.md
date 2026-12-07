@@ -113,7 +113,7 @@ That model also bends the "everything must be in VRAM" rule. Its 51B N-gram embe
 
 The practical sequence: compute the floor from total parameters and precision, add headroom for KV cache and activations, then check the maintainer's validated recipe before ordering anything.
 
-Sizing to total parameters means you are usually buying memory rather than FLOPs, and the two are not priced proportionally. GPU rental rates vary widely by provider, so an eight-GPU H200 configuration is a rate you compare, not a fixed number. Our [H100 rental price roundup](/the-bid/h100-rental-price-2026-cost-per-hour/) found rates spanning roughly \$2 to \$12 per GPU-hour as of September 2026, a 6x spread on identical silicon.
+Sizing to total parameters means you are usually buying memory rather than FLOPs, and the two are not priced proportionally. GPU rental rates vary widely by provider, so an eight-GPU H200 configuration is a rate you compare, not a fixed number. Our [H100 rental price roundup](/the-bid/h100-rental-price-2026-cost-per-hour/) found rates spanning roughly \$2 to \$12 per GPU-hour as of December 2026, a 6x spread on identical silicon.
 
 ## FAQ
 

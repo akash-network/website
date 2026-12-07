@@ -12,16 +12,16 @@ faqAccordion: true
 
 _By Sandeep Narahari, Contributor. Last updated: December 2026._
 
-Renting an NVIDIA [H100](https://www.nvidia.com/en-us/data-center/h100/) costs about \$2 to \$12 per GPU-hour on-demand in 2026. Most single-GPU on-demand rates cluster between \$2 and \$7, interruptible spot capacity can dip below \$2, and the priciest hyperscaler 8-GPU nodes reach roughly \$12.29 per GPU-hour. One widely cited aggregator puts the market median near \$3.39.
+Renting an NVIDIA [H100](https://www.nvidia.com/en-us/data-center/h100/) costs about \$2 to \$12 per GPU-hour on-demand in 2026. Most single-GPU on-demand rates cluster between \$2 and \$7, interruptible spot capacity can dip below \$2, and the priciest hyperscaler 8-GPU nodes reach roughly \$12.29 per GPU-hour. One widely cited aggregator puts the market median near \$3.72.
 
-That range looks wide because "H100 rental" is not one product. The price depends on the provider, the form factor (PCIe, SXM5, or NVL), how many GPUs are in the node, the billing model, and the region. The tables below break those apart, with every rate checked on September 12, 2026.
+That range looks wide because "H100 rental" is not one product. The price depends on the provider, the form factor (PCIe, SXM5, or NVL), how many GPUs are in the node, the billing model, and the region. The tables below break those apart, with rates checked on December 8, 2026.
 
 ## TL;DR
 
-- On-demand H100 rentals run about \$2 to \$12 per GPU-hour in 2026. Most single-GPU on-demand list rates sit between \$2 and \$7, and [GetDeploying](https://getdeploying.com/gpus/nvidia-h100) puts the median across 53 tracked providers near \$3.39.
+- On-demand H100 rentals run about \$2 to \$12 per GPU-hour in 2026. Most single-GPU on-demand list rates sit between \$2 and \$7, and [GetDeploying](https://getdeploying.com/gpus/nvidia-h100) puts the median across 53 tracked providers near \$3.72.
 - Hyperscalers charge the most. AWS P5 works out to about \$6.88 per GPU-hour, Azure's single-GPU NC H100 v5 is about \$6.98, and its 8-GPU ND H100 v5 SXM node is about \$12.29. Google Cloud A3 lands near \$11.06.
-- Specialized clouds are cheaper. RunPod runs about \$1.99 (Community, PCIe) to \$2.89 (Secure, PCIe), and Lambda lists \$3.29 (PCIe) to about \$3.99 (SXM5).
-- Prices went up, not down, starting in early 2026, and the climb has continued. One-year contract rates jumped nearly 40%, from \$1.70 to \$2.35 per GPU-hour between October 2025 and March 2026, as capacity sold out ([SemiAnalysis](https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity)), and GetDeploying's own tracker shows the on-demand median still up roughly 10% over the trailing 90 days as of September 2026.
+- Specialized clouds are cheaper. RunPod runs about \$1.99 (Community, PCIe) to \$2.89 (Secure, PCIe), and Lambda lists \$3.79 (PCIe) to \$4.89 (single-GPU SXM).
+- Prices went up, not down, starting in early 2026, and the climb has continued. One-year contract rates jumped nearly 40%, from \$1.70 to \$2.35 per GPU-hour between October 2025 and March 2026, as capacity sold out ([SemiAnalysis](https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity)), and GetDeploying's own tracker shows the on-demand median still up roughly 16% over the trailing 90 days as of December 2026.
 - Billing model matters as much as provider. Spot and multi-year reserved rates run roughly half of on-demand.
 - Buying starts around \$31,000 per new PCIe card, and a full 8-GPU server runs about \$250,000 to \$320,000, so renting is usually more economical for variable or low-utilization workloads ([CloudZero](https://www.cloudzero.com/blog/h100-gpu-cost/)).
 
@@ -29,23 +29,22 @@ That range looks wide because "H100 rental" is not one product. The price depend
 
 An H100 rents for about \$2 to \$12 per GPU-hour on-demand in 2026, depending on the provider, form factor, and node size. The table lists current published rates normalized to a single H100 GPU-hour, with the exact instance and form factor named so the numbers compare on the same basis — confirm each against the provider before you commit.
 
-Prices checked September 12, 2026, in US regions. Rates elsewhere can differ by 5% to 20%, and marketplace rates move continuously.
+Prices checked December 8, 2026, in US regions. Rates elsewhere can differ by 5% to 20%, and marketplace rates move continuously.
 
 | Provider                                                                     | Instance / SKU                    | Form factor | Billing type                | Rate per GPU-hour |
 | ---------------------------------------------------------------------------- | --------------------------------- | ----------- | --------------------------- | ----------------- |
-| Vast.ai                                                                      | Marketplace host                  | Mixed       | Marketplace (interruptible) | ~\$1.73 and up    |
 | [RunPod](https://www.runpod.io/pricing)                                      | Community Cloud                   | PCIe        | On-demand                   | ~\$1.99           |
 | Akash                                                                        | Marketplace                       | SXM5        | Marketplace                 | ~\$2.73           |
 | RunPod                                                                       | Secure Cloud                      | PCIe        | On-demand                   | ~\$2.89           |
-| Lambda                                                                       | On-demand                         | PCIe        | On-demand                   | ~\$3.29           |
-| Lambda                                                                       | On-demand                         | SXM5        | On-demand                   | ~\$3.99           |
-| CoreWeave                                                                    | HGX H100 (8-GPU)                  | SXM5        | On-demand (8-GPU bundle)    | ~\$6.16           |
+| Lambda                                                                       | On-demand (1x)                    | PCIe        | On-demand                   | ~\$3.79           |
+| Lambda                                                                       | On-demand (1x)                    | SXM5        | On-demand                   | ~\$4.89           |
 | [AWS](https://aws.amazon.com/ec2/instance-types/p5/)                         | p5.4xlarge (1x), p5.48xlarge (8x) | SXM5        | On-demand                   | ~\$6.88           |
 | [Azure](https://azure.microsoft.com/en-us/pricing/details/virtual-machines/) | NC40ads H100 v5 (1x)              | NVL (94GB)  | On-demand                   | ~\$6.98           |
+| CoreWeave                                                                    | HGX H100 (8-GPU)                  | SXM5        | On-demand (8-GPU bundle)    | ~\$8.07           |
 | [Google Cloud](https://cloud.google.com/compute/gpus-pricing)                | a3-highgpu-8g (8x)                | SXM5        | On-demand                   | ~\$11.06          |
 | Azure                                                                        | ND96isr H100 v5 (8x)              | SXM5        | On-demand                   | ~\$12.29          |
 
-Source: [GetDeploying H100 index](https://getdeploying.com/gpus/nvidia-h100), cross-checked against each provider's own pricing page, all checked September 12, 2026. Akash figure is the live weighted-average rate shown on the [Akash GPU pricing page](/pricing/gpus/h100/), sourced from the [Akash console GPU pricing API](https://console-api.akash.network/v1/gpu-prices), checked December 8, 2026 (range on that date: \$2.55 to \$3.16) — check the current number before deploying, since the live rate varies with marketplace supply.
+Source: [GetDeploying H100 index](https://getdeploying.com/gpus/nvidia-h100), week of December 7, 2026, cross-checked against each provider's own pricing page on December 8, 2026. The Azure ND96isr H100 v5 rate was last confirmed September 12, 2026, since Azure's current price list could not be read. Akash figure is the live weighted-average rate shown on the [Akash GPU pricing page](/pricing/gpus/h100/), sourced from the [Akash console GPU pricing API](https://console-api.akash.network/v1/gpu-prices), checked December 8, 2026 (range on that date: \$2.55 to \$3.16) — check the current number before deploying, since the live rate varies with marketplace supply.
 
 Two cautions on reading this table. First, these are different products: a marketplace host, a single-GPU PCIe instance, and an 8-GPU SXM node carry different performance, interconnect, and reliability, so a like-for-like comparison means matching form factor and node size, not just the dollar figure. Second, the AWS, Azure, and Google rates are standard on-demand list prices; the same providers sell the identical hardware for materially less through spot and multi-year commitments, covered next. For a worked example of what an Akash H100 rate means for a real workload's monthly bill, see the [Qwen self-hosting cost breakdown](/the-bid/qwen3-8-27b-managed-api-vs-self-hosting-gpu-cloud/).
 
@@ -73,7 +72,7 @@ H100 rental prices rose in early 2026 because on-demand capacity effectively sol
 
 One-year H100 contract pricing climbed almost 40%, from a low of \$1.70 per GPU-hour in October 2025 to \$2.35 by March 2026, according to [SemiAnalysis](https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity). Available on-demand capacity was booked out, with teams that locked in early holding onto it even as rates climbed. [SemiAnalysis's own index](https://gpu-index.semianalysis.com/) shows the climb continued past that first jump: by April 2026 (the latest month in that index at the time of writing), one-year contracts ran roughly \$2.10 to \$2.70 per GPU-hour and the on-demand composite stood near \$2.82.
 
-The tightness has persisted into the second half of the year. As of September 11, 2026, [GetDeploying](https://getdeploying.com/gpus/nvidia-h100) put the on-demand median up roughly 10% over the trailing 90 days and about 11% year-over-year.
+The tightness has persisted into the second half of the year. As of December 7, 2026, [GetDeploying](https://getdeploying.com/gpus/nvidia-h100) put the on-demand median up roughly 16% over the trailing 90 days and about 24% year-over-year, though down about 5% over the latest four weeks.
 
 A likely driver, rather than a certainty, is that Blackwell lead times stretched into mid-2026, so demand backed up onto the H100 and kept Hopper rates firm. When the newest chips are constrained, the prior generation tends to stay in heavy use.
 
@@ -81,35 +80,35 @@ The practical lesson for buyers: in a tight market the useful question shifts fr
 
 ## Is it cheaper to rent an H100 on a hyperscaler or a marketplace / specialized GPU cloud?
 
-Marketplace and specialized GPU clouds are both usually cheaper than hyperscalers for the same H100, often by half or more on standard on-demand rates. Marketplace and community-tier rates start around \$1.50 to \$2, fixed-rate specialized providers run roughly \$2.50 to \$4, and hyperscalers list roughly \$6.88 and up — with bid-driven marketplaces like Akash, at \$2.55 to \$3.16 on December 8, 2026, landing alongside the specialized clouds rather than at the community-tier floor.
+Marketplace and specialized GPU clouds are both usually cheaper than hyperscalers for the same H100, often by half or more on standard on-demand rates. Community-tier and spot rates start around \$2, fixed-rate specialized providers run roughly \$2.89 to \$4.89, and hyperscalers list roughly \$6.88 and up — with bid-driven marketplaces like Akash, at \$2.55 to \$3.16 on December 8, 2026, sitting between the community tier and the specialized clouds.
 
 A hyperscaler is a large general-purpose cloud such as AWS, Microsoft Azure, or Google Cloud. A marketplace GPU cloud, like Akash, lets multiple providers bid to fill capacity, which tends to push rates toward the market floor. A specialized GPU cloud is a fixed-rate provider built specifically for AI compute. All three rent the same class of NVIDIA H100, but their pricing reflects very different cost structures.
 
 | Provider category                  | Example H100 on-demand rate (USD per GPU-hour) | Relative cost |
 | ---------------------------------- | ---------------------------------------------- | ------------- |
-| Marketplace / community / spot     | ~\$1.50 to \$2                                 | Lowest        |
-| Specialized GPU cloud (fixed-rate) | ~\$2.50 to \$4                                 | Low to mid    |
+| Marketplace / community / spot     | ~\$2 to \$3.16                                 | Lowest        |
+| Specialized GPU cloud (fixed-rate) | ~\$2.89 to \$4.89                              | Low to mid    |
 | Hyperscaler (single-GPU)           | ~\$6.88 to \$6.98                              | High          |
 | Hyperscaler (8-GPU SXM node)       | ~\$11.06 to \$12.29                            | Highest       |
 
-Source: [CloudZero](https://www.cloudzero.com/blog/h100-gpu-cost/), checked September 12, 2026. Takeaway: the gap between marketplace/specialized rates and hyperscaler rates holds even before spot or reserved discounts are applied.
+Source: the provider table above, checked December 8, 2026. Takeaway: the gap between marketplace/specialized rates and hyperscaler rates holds even before spot or reserved discounts are applied.
 
 Two caveats keep this honest. AWS and Google Cloud often sell H100s only in 8-GPU instances, so a single-GPU workload can end up paying for capacity it does not use. And where a hyperscaler earns its price is compliance certifications, global regions, deep managed services, and stricter data residency, which matter for regulated or enterprise workloads — see [does enterprise AI leak your company data](/the-bid/does-enterprise-ai-leak-your-company-data/) for what that risk looks like in practice. If those needs are real, the premium can be worth it; if not, it is spend on features the workload never touches. Hyperscaler list prices are also the ceiling: spot and committed-use rates cut them substantially, as the next section shows.
 
 ## On-demand vs reserved vs spot: which H100 pricing model is cheapest?
 
-Spot is the cheapest H100 pricing model, reserved sits in the middle, and on-demand costs the most. The gap is large enough to change your bill by half, which is why comparing a spot quote from one provider against an on-demand quote from another is misleading.
+Spot and three-year reserved terms are the cheapest H100 pricing models, at roughly half of on-demand, one-year reserved sits in the middle, and on-demand costs the most. The gap is large enough to change your bill by half, which is why comparing a spot quote from one provider against an on-demand quote from another is misleading.
 
 On-demand means paying the posted hourly rate with no commitment. Reserved means committing to a one-year or three-year term for a discount. Spot, also called interruptible, is unused inventory sold cheap that the provider can reclaim at short notice.
 
-| Billing model        | Typical price vs on-demand | Example rate (from ~\$3.39 median) | Best for                          |
+| Billing model        | Typical price vs on-demand | Example rate (from ~\$3.72 median) | Best for                          |
 | -------------------- | -------------------------- | ---------------------------------- | --------------------------------- |
-| On-demand            | Baseline                   | ~\$3.39/hr                         | Bursty, experimental, short jobs  |
-| 1-year reserved      | ~28% less                  | ~\$2.44/hr                         | Steady, predictable workloads     |
-| 3-year reserved      | ~49% less                  | ~\$1.73/hr                         | Long-term production at scale     |
-| Spot / interruptible | ~47% to 53% less           | ~\$1.60 to \$1.80/hr               | Checkpointed training, batch jobs |
+| On-demand            | Baseline                   | ~\$3.72/hr                         | Bursty, experimental, short jobs  |
+| 1-year reserved      | ~26% less                  | ~\$2.75/hr                         | Steady, predictable workloads     |
+| 3-year reserved      | ~51% less                  | ~\$1.82/hr                         | Long-term production at scale     |
+| Spot / interruptible | ~45% to 48% less           | ~\$1.93 to \$2.05/hr               | Checkpointed training, batch jobs |
 
-Source: [GetDeploying GPU Price Index](https://getdeploying.com/gpu-price-index), 2026. On hyperscalers the same pattern holds: AWS and Azure spot rates commonly run 60% to 80% below on-demand, and multi-year commitments cut the effective rate by roughly a third to a half.
+Source: [GetDeploying GPU Price Index](https://getdeploying.com/gpu-price-index), week of December 7, 2026. On hyperscalers the same pattern holds: AWS and Azure spot rates commonly run 60% to 80% below on-demand, and multi-year commitments cut the effective rate by roughly a third to a half.
 
 The takeaway: match the billing model to the workload. A checkpointed training run tolerates spot interruptions and captures the deepest discount, while a latency-sensitive inference endpoint usually needs on-demand or reserved capacity. Once you've picked a rate, run it through the [usage cost calculator](/pricing/usage-calculator/) to translate an hourly rate into a monthly bill before you commit to a term.
 
@@ -119,7 +118,7 @@ Renting is usually more economical for variable or low-utilization workloads, wh
 
 A single new H100 PCIe card costs about \$31,000. SXM5 cards are generally sold inside 8-GPU systems rather than as loose cards, and a complete 8-GPU H100 server runs about \$250,000 to \$320,000 depending on configuration ([CloudZero](https://www.cloudzero.com/blog/h100-gpu-cost/)). SXM and PCIe refer to form factor: SXM5 delivers higher memory bandwidth and NVLink for multi-GPU jobs, while PCIe is cheaper and simpler for single-card use.
 
-The card-only break-even is straightforward: at a \$31,000 PCIe card and a \$3.29/hour on-demand PCIe rate, you would need about 9,400 GPU-hours, roughly 13 months of continuous use, to match the purchase price. That figure ignores the server chassis, networking, power, cooling, and idle time, all of which push the real break-even later. One estimate that folds in a 30% to 50% infrastructure premium puts practical break-even near 18 months of continuous use ([CloudZero](https://www.cloudzero.com/blog/h100-gpu-cost/)); the true number depends heavily on utilization, so treat it as a planning estimate rather than a fixed rule.
+The card-only break-even is straightforward: at a \$31,000 PCIe card and a \$3.79/hour on-demand PCIe rate, you would need about 8,200 GPU-hours, roughly 11 months of continuous use, to match the purchase price. That figure ignores the server chassis, networking, power, cooling, and idle time, all of which push the real break-even later. One estimate that folds in a 30% to 50% infrastructure premium puts practical break-even near 18 months of continuous use ([CloudZero](https://www.cloudzero.com/blog/h100-gpu-cost/)); the true number depends heavily on utilization, so treat it as a planning estimate rather than a fixed rule.
 
 The takeaway: rent for bursty, experimental, or uncertain workloads and avoid the capital outlay. Buy only if you can keep the GPUs busy near continuously for years and are equipped to operate the hardware. With newer parts arriving, a large multi-year H100 purchase also carries more depreciation risk than it did a year ago. For teams weighing self-hosting economics on rented H100s, this [self-hosting cost guide for Kimi K3, GLM-5.2, and DeepSeek V4 Flash](/the-bid/kimi-k3-vs-glm-5-2-vs-deepseek-v4-flash-0731-self-host-guide/) works through the cost per token in practice.
 
@@ -148,13 +147,13 @@ The takeaway: the cheapest GPU-hour is not always the cheapest job. A faster car
 
 ## FAQ
 
-**How much does it cost to rent an H100 per hour?** An H100 rents for about \$2 to \$12 per GPU-hour on-demand in 2026, with most single-GPU on-demand rates between \$2 and \$7 and a median near \$3.39 per [GetDeploying](https://getdeploying.com/gpus/nvidia-h100). Specialized GPU clouds sit at the low end, while hyperscalers like AWS and Azure charge more for the same hardware.
+**How much does it cost to rent an H100 per hour?** An H100 rents for about \$2 to \$12 per GPU-hour on-demand in 2026, with most single-GPU on-demand rates between \$2 and \$7 and a median near \$3.72 per [GetDeploying](https://getdeploying.com/gpus/nvidia-h100). Specialized GPU clouds sit at the low end, while hyperscalers like AWS and Azure charge more for the same hardware.
 
-**Why is the H100 so expensive to rent right now?** Prices rose in early 2026 because on-demand capacity effectively sold out, and the tightness has persisted. One-year contract rates jumped nearly 40%, from \$1.70 to \$2.35 per GPU-hour between October 2025 and March 2026, per [SemiAnalysis](https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity), and GetDeploying's tracker showed the on-demand median still up roughly 10% quarter-over-quarter as of September 2026. Constrained supply of newer Blackwell chips likely pushed demand back onto the H100.
+**Why is the H100 so expensive to rent right now?** Prices rose in early 2026 because on-demand capacity effectively sold out, and the tightness has persisted. One-year contract rates jumped nearly 40%, from \$1.70 to \$2.35 per GPU-hour between October 2025 and March 2026, per [SemiAnalysis](https://newsletter.semianalysis.com/p/the-great-gpu-shortage-rental-capacity), and GetDeploying's tracker showed the on-demand median still up roughly 16% over the trailing 90 days as of December 2026. Constrained supply of newer Blackwell chips likely pushed demand back onto the H100.
 
-**Is it cheaper to rent an H100 on AWS or a specialized cloud?** Specialized GPU clouds are usually cheaper than AWS on standard on-demand rates. AWS P5 works out to about \$6.88 per GPU-hour and sells H100s mainly in 8-GPU instances, while dedicated providers commonly range from roughly \$2 to \$4 per GPU-hour. AWS spot and committed-use rates narrow the gap.
+**Is it cheaper to rent an H100 on AWS or a specialized cloud?** Specialized GPU clouds are usually cheaper than AWS on standard on-demand rates. AWS P5 works out to about \$6.88 per GPU-hour and sells H100s mainly in 8-GPU instances, while dedicated providers commonly range from roughly \$2 to \$5 per GPU-hour. AWS spot and committed-use rates narrow the gap.
 
-**What is the cheapest way to rent an H100?** Spot capacity is cheapest, dipping below \$2 per GPU-hour, but it is interruptible and best for checkpointed or batch work. Bid-driven marketplaces like Akash start a little higher (as low as \$2.55 per GPU-hour on December 8, 2026) without the interruption risk. For steady workloads, a one-year or three-year reserved term cuts roughly 28% to 49% off on-demand ([GetDeploying index](https://getdeploying.com/gpu-price-index)).
+**What is the cheapest way to rent an H100?** Spot capacity is the cheapest option without a commitment, around \$2 per GPU-hour at the median, but it is interruptible and best for checkpointed or batch work. Bid-driven marketplaces like Akash start a little higher (as low as \$2.55 per GPU-hour on December 8, 2026) without the interruption risk. For steady workloads, a one-year or three-year reserved term cuts roughly 26% to 51% off on-demand ([GetDeploying index](https://getdeploying.com/gpu-price-index)).
 
 **Should I rent or buy an H100 in 2026?** Rent for variable or low-utilization work. Buying starts around \$31,000 for a new PCIe card, and a full 8-GPU server runs about \$250,000 to \$320,000. Once infrastructure and idle time are included, one estimate puts break-even near 18 months of continuous use, so buying suits only steady, high-utilization workloads run over years ([CloudZero](https://www.cloudzero.com/blog/h100-gpu-cost/)).
 
