@@ -1,5 +1,30 @@
 ---
+import SecurityHero from "@/components/security/security-hero.astro";
+import SecuritySection from "@/components/security/security-section.astro";
 import SecurityShell from "@/components/security/security-shell.astro";
+import { badgeVariants } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { Ban, ShieldAlert } from "lucide-react";
+
+const inScope = [
+  {
+    asset: "console.akash.network",
+    what: "Akash Console, the web app for deploying on Akash",
+  },
+  {
+    asset: "akashml.com",
+    what: "AkashML, the web app for running AI models on Akash",
+  },
+];
+
+const outOfScope = [
+  "Denial of service, volumetric attacks, rate-limit tests or load tests.",
+  "Social engineering, phishing, or physical attacks on staff, users or offices.",
+  "Raw scanner output without a working, repeatable exploit.",
+  "Missing security headers or best-practice notes that don't show real impact.",
+  "Issues that only affect unsupported or end-of-life browsers or software.",
+  "Bugs in third-party services that Overclock Labs doesn't run.",
+];
 ---
 
 <SecurityShell
@@ -7,55 +32,87 @@ import SecurityShell from "@/components/security/security-shell.astro";
   description="What you can test in the Overclock Labs security program: Akash Console and AkashML."
   current="scope"
 >
-  <h1>What you can test</h1>
+  <SecurityHero title="What you can test">
+    <p>
+      Two web apps are in scope right now. Anything not on this list is out of
+      scope, which means it isn't eligible for a reward and isn't covered by
+      safe harbor.
+    </p>
+  </SecurityHero>
 
-  <p>
-    Two web apps are in scope right now. Anything not on this list is out of
-    scope, which means it isn't eligible for a reward and isn't covered by safe
-    harbor.
-  </p>
+  <SecuritySection id="in-scope" title="In scope" layout="stack">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {
+        inScope.map((s) => (
+          <div class="flex flex-col rounded-xl border bg-background p-6 shadow-sm md:p-8">
+            <span
+              class={cn(
+                badgeVariants({ variant: "outline" }),
+                "w-fit gap-1.5 font-medium",
+              )}
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-foreground" />
+              In scope
+            </span>
+            <p class="mt-6 break-all font-mono text-lg font-medium !text-foreground md:text-xl">
+              {s.asset}
+            </p>
+            <p class="mt-2 text-sm leading-relaxed text-para md:text-[15px]">
+              {s.what}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </SecuritySection>
 
-  <h2>In scope</h2>
-  <table>
-    <thead>
-      <tr><th>Asset</th><th>What it is</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code>console.akash.network</code></td>
-        <td>Akash Console, the web app for deploying on Akash</td>
-      </tr>
-      <tr>
-        <td><code>akashml.com</code></td>
-        <td>AkashML, the web app for running AI models on Akash</td>
-      </tr>
-    </tbody>
-  </table>
+  <SecuritySection id="out-of-scope" title="Out of scope">
+    <p slot="intro">
+      These findings aren't eligible, even on an in-scope asset:
+    </p>
+    <ul class="border-t" role="list">
+      {
+        outOfScope.map((item) => (
+          <li class="flex items-start gap-3 border-b py-4">
+            <Ban
+              className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span class="text-sm leading-relaxed text-para md:text-[15px]">
+              {item}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </SecuritySection>
 
-  <h2>Out of scope</h2>
-  <p>These findings aren't eligible, even on an in-scope asset:</p>
-  <ul>
-    <li>Denial of service, volumetric attacks, rate-limit tests or load tests.</li>
-    <li>
-      Social engineering, phishing, or physical attacks on staff, users or
-      offices.
-    </li>
-    <li>Raw scanner output without a working, repeatable exploit.</li>
-    <li>
-      Missing security headers or best-practice notes that don't show real
-      impact.
-    </li>
-    <li>
-      Issues that only affect unsupported or end-of-life browsers or software.
-    </li>
-    <li>Bugs in third-party services that Overclock Labs doesn't run.</li>
-  </ul>
-
-  <h2>Testing boundaries</h2>
-  <p>
-    Only test the assets above, and only with accounts you own or have clear
-    permission to use. Don't access, change or delete data that isn't yours.
-    Once you've shown the issue is real, stop there, so nobody else is affected
-    while we fix it.
-  </p>
+  <section
+    class="container-wide mt-16 md:mt-24"
+    aria-labelledby="boundaries-title"
+  >
+    <div
+      class="flex flex-col gap-5 rounded-xl border bg-zinc-50 p-6 dark:bg-white/[0.03] sm:flex-row sm:gap-6 md:p-8"
+    >
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-background text-foreground"
+      >
+        <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <div class="max-w-[760px]">
+        <h2
+          id="boundaries-title"
+          class="text-xl font-semibold text-foreground md:text-2xl"
+        >
+          Testing boundaries
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed md:text-base">
+          Only test the assets above, and only with accounts you own or have
+          clear permission to use. Don't access, change or delete data that
+          isn't yours. Once you've shown the issue is real, stop there, so
+          nobody else is affected while we fix it.
+        </p>
+      </div>
+    </div>
+  </section>
 </SecurityShell>

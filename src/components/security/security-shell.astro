@@ -1,7 +1,12 @@
 ---
+/**
+ * Frame for the /security pages: the page tabs (shadcn Tabs look), the page
+ * itself, then a previous/next pager so the five pages read in order.
+ */
 import Layout from "@/layouts/layout.astro";
-import TopMargin from "@/components/ui/top-margin.astro";
-import { proseClasses } from "@/lib/prose-classes";
+import { cn } from "@/lib/utils";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import "./security.css";
 
 type Props = {
   title: string;
@@ -18,37 +23,100 @@ const nav = [
   { id: "rewards", label: "Rewards", href: "/security/rewards/" },
   { id: "report", label: "Report", href: "/security/report/" },
 ];
+
+const index = nav.findIndex((item) => item.id === current);
+const prev = nav[index - 1];
+const next = nav[index + 1];
 ---
 
-<Layout title={`${title} | Security`} description={description} noIndex>
-  <TopMargin>
-    <div class="mx-auto w-full max-w-[50rem]">
-      <p class="text-sm font-medium text-para">Overclock Labs Security</p>
-
+<Layout
+  title={`${title} | Security`}
+  description={description}
+  noIndex
+  classname="bg-background"
+>
+  <div class="sec not-prose">
+    <div class="container-wide pt-8 md:pt-12">
       <nav
         aria-label="Security pages"
-        class="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-b pb-4 text-sm"
+        class="sec-tabs -mx-6 overflow-x-auto px-6 max-md:-mx-8 max-md:px-8"
       >
-        {
-          nav.map((item) => (
-            <a
-              href={item.href}
-              aria-current={item.id === current ? "page" : undefined}
-              class={
-                item.id === current
-                  ? "font-semibold text-foreground"
-                  : "text-para hover:text-foreground"
-              }
-            >
-              {item.label}
-            </a>
-          ))
-        }
+        <div
+          class="inline-flex h-10 items-center gap-1 rounded-lg bg-zinc-100 p-1 text-muted-foreground dark:bg-white/[0.06]"
+        >
+          {
+            nav.map((item) => (
+              <a
+                href={item.href}
+                aria-current={item.id === current ? "page" : undefined}
+                class={cn(
+                  "focus-visible:ring-ring inline-flex h-8 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2",
+                  item.id === current
+                    ? "bg-background text-foreground shadow-sm"
+                    : "hover:text-foreground",
+                )}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </div>
       </nav>
-
-      <article class={`${proseClasses} mt-6`}>
-        <slot />
-      </article>
     </div>
-  </TopMargin>
+
+    <slot />
+
+    <script>
+      // On narrow screens the tab strip scrolls: bring the current page's tab into view.
+      const strip = document.querySelector<HTMLElement>(".sec-tabs");
+      const active = strip?.querySelector<HTMLElement>('[aria-current="page"]');
+      if (strip && active) {
+        const s = strip.getBoundingClientRect();
+        const a = active.getBoundingClientRect();
+        strip.scrollLeft += a.left - s.left - (s.width - a.width) / 2;
+      }
+    </script>
+
+    <nav
+      aria-label="Previous and next security page"
+      class="container-wide mt-20 pb-20 md:mt-28 md:pb-28"
+    >
+      <div class="grid grid-cols-1 gap-3 border-t pt-8 sm:grid-cols-2">
+        {
+          prev ? (
+            <a
+              href={prev.href}
+              class="group flex flex-col gap-1 rounded-xl border p-5 transition-colors hover:bg-accent"
+            >
+              <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                Previous
+              </span>
+              <span class="text-base font-medium text-foreground">
+                {prev.label}
+              </span>
+            </a>
+          ) : (
+            <span class="max-sm:hidden" />
+          )
+        }
+        {
+          next && (
+            <a
+              href={next.href}
+              class="group flex flex-col items-end gap-1 rounded-xl border p-5 text-right transition-colors hover:bg-accent"
+            >
+              <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                Next
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+              <span class="text-base font-medium text-foreground">
+                {next.label}
+              </span>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </div>
 </Layout>

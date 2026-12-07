@@ -1,0 +1,41 @@
+---
+/**
+ * Top of each /security page: the program label, the page's heading, the
+ * lead copy (default slot) and optional buttons (slot "actions").
+ */
+import { ShieldCheck } from "lucide-react";
+
+type Props = { title: string };
+
+const { title } = Astro.props;
+---
+
+<section class="container-wide pt-10 md:pt-16">
+  <div class="max-w-[860px]">
+    <p
+      class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium text-foreground"
+    >
+      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+      Overclock Labs Security
+    </p>
+    <h1
+      class="mt-5 text-4xl !font-semibold leading-[1.08] tracking-tighter text-foreground [text-wrap:balance] md:text-5xl"
+    >
+      {title}
+    </h1>
+    {
+      Astro.slots.has("default") && (
+        <div class="sec-lead mt-5 max-w-[720px] space-y-4">
+          <slot />
+        </div>
+      )
+    }
+    {
+      Astro.slots.has("actions") && (
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <slot name="actions" />
+        </div>
+      )
+    }
+  </div>
+</section>
