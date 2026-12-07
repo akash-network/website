@@ -1,16 +1,16 @@
 ---
-title: "H100 Rental Price in September 2026: Cost Per Hour by GPU Provider"
+title: "H100 Rental Price in December 2026: Cost Per Hour by GPU Provider"
 pubDate: 2026-08-19
-lastUpdated: 2026-11-03
+lastUpdated: 2026-12-08
 author: "Sandeep Narahari, Contributor"
-description: "How much does an NVIDIA H100 cost to rent in September 2026? Compare H100 prices from Akash, GPU clouds, and hyperscalers, with rates ranging from about $2 to $12 per GPU-hour."
+description: "How much does an NVIDIA H100 cost to rent in December 2026? Compare H100 prices from Akash, GPU clouds, and hyperscalers, with rates ranging from about $2 to $12 per GPU-hour."
 tags: ["Guides"]
 bannerImage: ./banner.webp
 draft: false
 faqAccordion: true
 ---
 
-_By Sandeep Narahari, Contributor. Last updated: November 2026._
+_By Sandeep Narahari, Contributor. Last updated: December 2026._
 
 Renting an NVIDIA [H100](https://www.nvidia.com/en-us/data-center/h100/) costs about \$2 to \$12 per GPU-hour on-demand in 2026. Most single-GPU on-demand rates cluster between \$2 and \$7, interruptible spot capacity can dip below \$2, and the priciest hyperscaler 8-GPU nodes reach roughly \$12.29 per GPU-hour. One widely cited aggregator puts the market median near \$3.39.
 
@@ -45,7 +45,7 @@ Prices checked September 12, 2026, in US regions. Rates elsewhere can differ by 
 | [Google Cloud](https://cloud.google.com/compute/gpus-pricing)                | a3-highgpu-8g (8x)                | SXM5        | On-demand                   | ~\$11.06          |
 | Azure                                                                        | ND96isr H100 v5 (8x)              | SXM5        | On-demand                   | ~\$12.29          |
 
-Source: [GetDeploying H100 index](https://getdeploying.com/gpus/nvidia-h100), cross-checked against each provider's own pricing page, all checked September 12, 2026. Akash figure is the live weighted-average rate shown on the [Akash GPU pricing page](/pricing/gpus/h100/), sourced from the [Akash console GPU pricing API](https://console-api.akash.network/v1/gpu-prices), checked November 3, 2026 (range on that date: \$2.04 to \$3.16) — check the current number before deploying, since the live rate varies with marketplace supply.
+Source: [GetDeploying H100 index](https://getdeploying.com/gpus/nvidia-h100), cross-checked against each provider's own pricing page, all checked September 12, 2026. Akash figure is the live weighted-average rate shown on the [Akash GPU pricing page](/pricing/gpus/h100/), sourced from the [Akash console GPU pricing API](https://console-api.akash.network/v1/gpu-prices), checked December 8, 2026 (range on that date: \$2.55 to \$3.16) — check the current number before deploying, since the live rate varies with marketplace supply.
 
 Two cautions on reading this table. First, these are different products: a marketplace host, a single-GPU PCIe instance, and an 8-GPU SXM node carry different performance, interconnect, and reliability, so a like-for-like comparison means matching form factor and node size, not just the dollar figure. Second, the AWS, Azure, and Google rates are standard on-demand list prices; the same providers sell the identical hardware for materially less through spot and multi-year commitments, covered next. For a worked example of what an Akash H100 rate means for a real workload's monthly bill, see the [Qwen self-hosting cost breakdown](/the-bid/qwen3-8-27b-managed-api-vs-self-hosting-gpu-cloud/).
 
@@ -61,11 +61,11 @@ An H100 on Akash costs about \$2.73 an hour, \$1,966 a month, and \$23,915 a yea
 | 1 month (720 hr)  | \$1,965.60             | \$15,724.80                 |
 | 1 year (8,760 hr) | \$23,914.80            | \$191,318.40                |
 
-Rate: the \$2.73 per GPU-hour weighted-average marketplace figure from the table above, checked November 3, 2026. Marketplace rates move with supply, so treat these as planning numbers rather than a quote.
+Rate: the \$2.73 per GPU-hour weighted-average marketplace figure from the table above, checked December 8, 2026. Marketplace rates move with supply, so treat these as planning numbers rather than a quote.
 
 Few deployments run nonstop. Scale a GPU down overnight so it runs 16 hours a day and a month is 480 hours, not 720: about \$1,310 per GPU, or \$10,483 for a full node. On-demand billing stops when the deployment does.
 
-For the previous generation, an 80GB A100 averages \$1.49 per GPU-hour on Akash, per the [A100 GPU guide](/the-bid/nvidia-a100-gpu-guide-2026-specs-benchmarks-pricing/), checked November 3, 2026 — roughly \$1,073 a month nonstop against the H100's \$1,966. That gap is the real question behind most H100-versus-A100 budgets: the H100 costs about 83% more per hour, so it only wins on total cost when it finishes the job enough faster to make up the difference.
+For the previous generation, an 80GB A100 averages \$1.49 per GPU-hour on Akash, per the [A100 GPU guide](/the-bid/nvidia-a100-gpu-guide-2026-specs-benchmarks-pricing/), checked December 8, 2026 — roughly \$1,073 a month nonstop against the H100's \$1,966. That gap is the real question behind most H100-versus-A100 budgets: the H100 costs about 83% more per hour, so it only wins on total cost when it finishes the job enough faster to make up the difference.
 
 ## Why did H100 rental prices go up in 2026?
 
@@ -81,7 +81,7 @@ The practical lesson for buyers: in a tight market the useful question shifts fr
 
 ## Is it cheaper to rent an H100 on a hyperscaler or a marketplace / specialized GPU cloud?
 
-Marketplace and specialized GPU clouds are both usually cheaper than hyperscalers for the same H100, often by half or more on standard on-demand rates. Marketplace and community-tier rates start around \$1.50 to \$2, fixed-rate specialized providers run roughly \$2.50 to \$4, and hyperscalers list roughly \$6.88 and up — with bid-driven marketplaces like Akash and lower-tier community clouds overlapping at the bottom of that range rather than one strictly undercutting the other.
+Marketplace and specialized GPU clouds are both usually cheaper than hyperscalers for the same H100, often by half or more on standard on-demand rates. Marketplace and community-tier rates start around \$1.50 to \$2, fixed-rate specialized providers run roughly \$2.50 to \$4, and hyperscalers list roughly \$6.88 and up — with bid-driven marketplaces like Akash, at \$2.55 to \$3.16 on December 8, 2026, landing alongside the specialized clouds rather than at the community-tier floor.
 
 A hyperscaler is a large general-purpose cloud such as AWS, Microsoft Azure, or Google Cloud. A marketplace GPU cloud, like Akash, lets multiple providers bid to fill capacity, which tends to push rates toward the market floor. A specialized GPU cloud is a fixed-rate provider built specifically for AI compute. All three rent the same class of NVIDIA H100, but their pricing reflects very different cost structures.
 
@@ -154,7 +154,7 @@ The takeaway: the cheapest GPU-hour is not always the cheapest job. A faster car
 
 **Is it cheaper to rent an H100 on AWS or a specialized cloud?** Specialized GPU clouds are usually cheaper than AWS on standard on-demand rates. AWS P5 works out to about \$6.88 per GPU-hour and sells H100s mainly in 8-GPU instances, while dedicated providers commonly range from roughly \$2 to \$4 per GPU-hour. AWS spot and committed-use rates narrow the gap.
 
-**What is the cheapest way to rent an H100?** Spot capacity is cheapest, dipping below \$2 per GPU-hour, but it is interruptible and best for checkpointed or batch work. Bid-driven marketplaces like Akash sit close to that floor (as low as \$2.04 per GPU-hour) without the interruption risk. For steady workloads, a one-year or three-year reserved term cuts roughly 28% to 49% off on-demand ([GetDeploying index](https://getdeploying.com/gpu-price-index)).
+**What is the cheapest way to rent an H100?** Spot capacity is cheapest, dipping below \$2 per GPU-hour, but it is interruptible and best for checkpointed or batch work. Bid-driven marketplaces like Akash start a little higher (as low as \$2.55 per GPU-hour on December 8, 2026) without the interruption risk. For steady workloads, a one-year or three-year reserved term cuts roughly 28% to 49% off on-demand ([GetDeploying index](https://getdeploying.com/gpu-price-index)).
 
 **Should I rent or buy an H100 in 2026?** Rent for variable or low-utilization work. Buying starts around \$31,000 for a new PCIe card, and a full 8-GPU server runs about \$250,000 to \$320,000. Once infrastructure and idle time are included, one estimate puts break-even near 18 months of continuous use, so buying suits only steady, high-utilization workloads run over years ([CloudZero](https://www.cloudzero.com/blog/h100-gpu-cost/)).
 
@@ -162,4 +162,4 @@ The takeaway: the cheapest GPU-hour is not always the cheapest job. A faster car
 
 **Is the H100 still worth renting over an H200 or A100?** Often yes. The H100 is cheaper per hour than the [H200](/pricing/gpus/h200/) and adequate for most training and inference, while the [A100](/the-bid/a100-40gb-vs-80gb-vram-bandwidth-mig-compared/) is cheaper still for smaller models. Compare cost per completed job, not just the hourly rate, since a faster card can finish sooner.
 
-**How does a cloud GPU marketplace price H100s?** In a cloud GPU marketplace such as Akash, independent providers bid for your workload instead of publishing one fixed rate, so price follows supply and demand. On November 3, 2026, H100 SXM5 bids on Akash ranged from \$2.04 to \$3.16 per GPU-hour with a weighted average of \$2.73. Fixed-rate clouds publish a single list price instead, which is why hyperscaler H100s still sit at about \$6.88 per GPU-hour and above.
+**How does a cloud GPU marketplace price H100s?** In a cloud GPU marketplace such as Akash, independent providers bid for your workload instead of publishing one fixed rate, so price follows supply and demand. On December 8, 2026, H100 SXM5 bids on Akash ranged from \$2.55 to \$3.16 per GPU-hour with a weighted average of \$2.73. Fixed-rate clouds publish a single list price instead, which is why hyperscaler H100s still sit at about \$6.88 per GPU-hour and above.
