@@ -1,0 +1,165 @@
+---
+import SecurityHero from "@/components/security/security-hero.astro";
+import SecuritySection from "@/components/security/security-section.astro";
+import SecurityShell from "@/components/security/security-shell.astro";
+import { badgeVariants } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { Ban, FileCode2, Fingerprint, Users } from "lucide-react";
+
+// level drives the four-step meter and the badge weight (monochrome, darkest = worst)
+const severities = [
+  {
+    level: 4,
+    name: "Critical",
+    badge: "border-transparent bg-foreground text-background",
+    examples:
+      "Remote code execution, authentication bypass, or large-scale access to other users' data or funds",
+  },
+  {
+    level: 3,
+    name: "High",
+    badge: "border-transparent bg-foreground/75 text-background",
+    examples:
+      "Access to sensitive data, privilege escalation, or account takeover affecting individual users",
+  },
+  {
+    level: 2,
+    name: "Medium",
+    badge: "text-foreground",
+    examples:
+      "Limited data exposure, stored XSS, or issues that need a lot of user interaction",
+  },
+  {
+    level: 1,
+    name: "Low",
+    badge: "text-muted-foreground",
+    examples:
+      "Minor issues with limited impact, or findings that need unlikely conditions",
+  },
+];
+
+const strong = [
+  {
+    icon: FileCode2,
+    title: "A clear proof of concept we can repeat",
+    body: "So we can confirm it without guessing.",
+  },
+  {
+    icon: Users,
+    title: "A realistic account of who is affected and how",
+    body: "So we can rate it fairly.",
+  },
+  {
+    icon: Fingerprint,
+    title: "An original finding",
+    body: "The first clear report of an issue is the one that gets rewarded.",
+  },
+];
+
+const notEligible = [
+  "Duplicates of an issue someone already reported.",
+  "Anything out of scope.",
+  "Issues with no real impact shown.",
+];
+---
+
+<SecurityShell
+  title="Rewards"
+  description="How rewards work in the Overclock Labs security program: severity, strong reports and what isn't eligible."
+  current="rewards"
+>
+  <SecurityHero title="Rewards">
+    <p>
+      We reward valid, in-scope findings, and the amount depends on how much
+      real-world risk the issue carries. We look at each report on its own, so a
+      clear report with a working proof of concept tells us the risk faster and
+      puts you in a better spot. Amounts aren't published, and rewards are at
+      Overclock Labs' discretion.
+    </p>
+  </SecurityHero>
+
+  <SecuritySection id="severity" title="Severity">
+    <div class="overflow-hidden rounded-xl border bg-background shadow-sm">
+      <div
+        class="hidden grid-cols-[180px_minmax(0,1fr)] gap-8 border-b bg-zinc-50 px-6 py-3 text-xs font-medium text-muted-foreground dark:bg-white/[0.03] sm:grid"
+        aria-hidden="true"
+      >
+        <span>Severity</span>
+        <span>Examples</span>
+      </div>
+      <dl>
+        {
+          severities.map((s) => (
+            <div class="grid grid-cols-1 gap-3 border-b px-6 py-5 last:border-b-0 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-8">
+              <dt class="flex items-center gap-3">
+                <span
+                  class={cn(
+                    badgeVariants({ variant: "outline" }),
+                    "min-w-[4.75rem] justify-center",
+                    s.badge,
+                  )}
+                >
+                  {s.name}
+                </span>
+                <span class="flex items-end gap-0.5" aria-hidden="true">
+                  {[1, 2, 3, 4].map((n) => (
+                    <span
+                      class={cn(
+                        "w-1 rounded-sm",
+                        n <= s.level ? "bg-foreground" : "bg-border",
+                      )}
+                      style={`height:${4 + n * 3}px`}
+                    />
+                  ))}
+                </span>
+              </dt>
+              <dd class="text-sm leading-relaxed text-para md:text-[15px]">
+                {s.examples}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </SecuritySection>
+
+  <SecuritySection
+    id="strong-report"
+    title="What makes a strong report"
+    layout="stack"
+  >
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {
+        strong.map((s) => (
+          <div class="rounded-xl border bg-background p-6 shadow-sm">
+            <span class="flex h-9 w-9 items-center justify-center rounded-md border text-foreground">
+              <s.icon className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <h3 class="mt-6 text-base font-semibold leading-snug text-foreground">
+              {s.title}
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-para">{s.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </SecuritySection>
+
+  <SecuritySection id="not-eligible" title="Not eligible">
+    <ul class="border-t" role="list">
+      {
+        notEligible.map((item) => (
+          <li class="flex items-start gap-3 border-b py-4">
+            <Ban
+              className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span class="text-sm leading-relaxed text-para md:text-[15px]">
+              {item}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </SecuritySection>
+</SecurityShell>

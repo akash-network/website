@@ -1,0 +1,63 @@
+---
+/**
+ * A titled section on a /security page. "split" puts the heading in a sticky
+ * left column and the content on the right (the referral-program rules
+ * layout); "stack" puts the heading above the content.
+ */
+type Props = {
+  id: string;
+  title: string;
+  layout?: "split" | "stack";
+};
+
+const { id, title, layout = "split" } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+{
+  layout === "split" ? (
+    <section
+      id={id}
+      aria-labelledby={titleId}
+      class="container-wide mt-16 grid scroll-mt-24 grid-cols-1 gap-8 md:mt-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16"
+    >
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <h2
+          id={titleId}
+          class="text-3xl font-semibold text-foreground md:text-4xl"
+        >
+          {title}
+        </h2>
+        {Astro.slots.has("intro") && (
+          <div class="sec-intro mt-3 max-w-[440px]">
+            <slot name="intro" />
+          </div>
+        )}
+      </div>
+      <div>
+        <slot />
+      </div>
+    </section>
+  ) : (
+    <section
+      id={id}
+      aria-labelledby={titleId}
+      class="container-wide mt-16 scroll-mt-24 md:mt-24"
+    >
+      <div class="mb-8 max-w-[640px]">
+        <h2
+          id={titleId}
+          class="text-3xl font-semibold text-foreground md:text-4xl"
+        >
+          {title}
+        </h2>
+        {Astro.slots.has("intro") && (
+          <div class="sec-intro mt-3">
+            <slot name="intro" />
+          </div>
+        )}
+      </div>
+      <slot />
+    </section>
+  )
+}

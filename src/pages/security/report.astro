@@ -1,0 +1,148 @@
+---
+import SecurityHero from "@/components/security/security-hero.astro";
+import SecuritySection from "@/components/security/security-section.astro";
+import SecurityShell from "@/components/security/security-shell.astro";
+import { badgeVariants } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { ArrowUpRight, CheckSquare, Inbox } from "lucide-react";
+
+// The report form runs on the Overclock Labs security site, outside this repo.
+const REPORT_FORM_URL =
+  "https://overclock-security.akash-network.workers.dev/report";
+
+// What the form asks for, in form order. `detail` is trusted, static HTML.
+const fields = [
+  {
+    label: "Your email",
+    required: true,
+    detail: "We use it to confirm your report and follow up with questions.",
+  },
+  {
+    label: "Name or handle",
+    required: false,
+    detail: "How you'd like to be credited, if you want credit.",
+  },
+  {
+    label: "Title",
+    required: true,
+    detail: "One line that sums up the issue.",
+  },
+  {
+    label: "Affected asset",
+    required: true,
+    detail:
+      'Pick <code>console.akash.network</code>, <code>akashml.com</code>, or "Other / not sure".',
+  },
+  {
+    label: "Severity you'd give it",
+    required: true,
+    detail: "Critical, High, Medium or Low. We'll confirm the final rating.",
+  },
+  {
+    label: "Details",
+    required: true,
+    detail:
+      "Steps to reproduce, what an attacker could do with it, and any fix ideas. Include requests, URLs or payloads where they help.",
+  },
+  {
+    label: "Attachments",
+    required: false,
+    detail:
+      "Proof of concept, screenshots or video. Up to 10 files and 25 MB in total. For anything bigger, share a link.",
+  },
+];
+---
+
+<SecurityShell
+  title="Report a vulnerability"
+  description="Report a security vulnerability in Akash Console or AkashML to Overclock Labs."
+  current="report"
+>
+  <SecurityHero title="Report a vulnerability">
+    <p>
+      Tell us what you found and how to reproduce it. You'll get a reference
+      number and an email confirming we have it, so you can follow up any time.
+    </p>
+    <a
+      slot="actions"
+      href={REPORT_FORM_URL}
+      class={cn(buttonVariants({ variant: "default", size: "lg" }), "gap-1.5")}
+    >
+      Open the report form
+      <ArrowUpRight className="h-4 w-4" />
+    </a>
+  </SecurityHero>
+
+  <SecuritySection id="form-fields" title="What the form asks for">
+    <div class="overflow-hidden rounded-xl border bg-background shadow-sm">
+      <ul role="list">
+        {
+          fields.map((f) => (
+            <li class="grid grid-cols-1 gap-2 border-b px-6 py-5 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-8">
+              <div class="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start">
+                <span class="text-sm font-medium text-foreground">
+                  {f.label}
+                </span>
+                <span
+                  class={cn(
+                    badgeVariants({ variant: "outline" }),
+                    "px-2 py-0 text-[11px] font-medium",
+                    f.required
+                      ? "border-transparent bg-zinc-100 text-foreground dark:bg-white/10"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  {f.required ? "Required" : "Optional"}
+                </span>
+              </div>
+              <p
+                class="text-sm leading-relaxed text-para md:text-[15px]"
+                set:html={f.detail}
+              />
+            </li>
+          ))
+        }
+        <li
+          class="flex items-start gap-3 bg-zinc-50 px-6 py-5 dark:bg-white/[0.03]"
+        >
+          <CheckSquare
+            className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
+            aria-hidden="true"
+          />
+          <p class="text-sm leading-relaxed text-para md:text-[15px]">
+            A checkbox to confirm you've read the
+            <a href="/security/rules/" class="sec-link">Rules and safe harbor</a
+            >
+            and that the issue reproduces on an in-scope asset.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </SecuritySection>
+
+  <section class="container-wide mt-16 md:mt-24" aria-labelledby="after-title">
+    <div
+      class="flex flex-col gap-5 rounded-xl border bg-zinc-50 p-6 dark:bg-white/[0.03] sm:flex-row sm:gap-6 md:p-8"
+    >
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-background text-foreground"
+      >
+        <Inbox className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <div class="max-w-[760px]">
+        <h2
+          id="after-title"
+          class="text-xl font-semibold text-foreground md:text-2xl"
+        >
+          After you submit
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed md:text-base">
+          You'll get a reference number and an email confirming we have your
+          report. Keep the number handy, because we use it in every email about
+          your report.
+        </p>
+      </div>
+    </div>
+  </section>
+</SecurityShell>

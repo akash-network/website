@@ -1,0 +1,90 @@
+---
+import SecurityHero from "@/components/security/security-hero.astro";
+import SecuritySection from "@/components/security/security-section.astro";
+import SecurityShell from "@/components/security/security-shell.astro";
+import { ShieldCheck } from "lucide-react";
+
+const rules = [
+  "Test only the assets listed under Scope, and only with accounts you own or are allowed to use.",
+  "Don't access, download, change or delete anyone else's data. If you come across another user's data, stop right there and report it.",
+  "Don't run denial-of-service, volumetric or automated load tests against our systems.",
+  "Don't use social engineering, phishing or physical attacks on our staff, our users or our offices.",
+  "Make a good-faith effort to avoid privacy violations, service disruption and data loss.",
+  "Give us a reasonable chance to investigate and fix the issue before you disclose anything, and agree the timing with us.",
+];
+---
+
+<SecurityShell
+  title="Rules and safe harbor"
+  description="How to test safely in the Overclock Labs security program, and how safe harbor protects good-faith researchers."
+  current="rules"
+>
+  <SecurityHero title="How to test safely, and how we protect you" />
+
+  <SecuritySection id="rules-of-engagement" title="Rules of engagement">
+    <ol class="border-t">
+      {
+        rules.map((rule, i) => (
+          <li class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-3 border-b py-5 sm:gap-4">
+            <span class="flex h-7 w-9 items-center justify-center rounded-md border font-mono text-xs tabular-nums text-muted-foreground">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span class="pt-0.5 text-sm leading-relaxed text-para md:text-[15px]">
+              {rule}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </SecuritySection>
+
+  <section
+    id="safe-harbor"
+    class="container-wide mt-16 scroll-mt-24 md:mt-24"
+    aria-labelledby="safe-harbor-title"
+  >
+    <div
+      class="sec-band relative overflow-hidden rounded-2xl bg-foreground text-background"
+    >
+      <div
+        class="relative grid grid-cols-1 gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:p-14"
+      >
+        <div>
+          <span
+            class="flex h-10 w-10 items-center justify-center rounded-md border border-background/20"
+          >
+            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <h2
+            id="safe-harbor-title"
+            class="mt-5 text-3xl font-semibold leading-tight !text-background md:text-4xl"
+          >
+            Safe harbor
+          </h2>
+        </div>
+        <div class="space-y-4 text-base leading-relaxed md:text-lg">
+          <p>
+            If you act in good faith and follow these rules, we treat your
+            research as authorized. That means we'll work with you to fix the
+            issue quickly, and we won't recommend or pursue legal action against
+            you.
+          </p>
+          <p>
+            If someone else takes legal action over research you did under this
+            policy, we'll make it known that your work was authorized.
+          </p>
+          <p>
+            This policy doesn't authorize anything illegal, and it doesn't cover
+            testing assets that belong to someone else. If you aren't sure
+            whether something is allowed, ask us through the
+            <a
+              href="/security/report/"
+              class="text-background underline decoration-background/40 underline-offset-4 transition-colors hover:decoration-background"
+              >report form</a
+            > before you test it.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</SecurityShell>

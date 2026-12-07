@@ -1,0 +1,84 @@
+/* /security pages: the few styles Tailwind utilities don't cover. */
+
+.sec .sec-lead p {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+@media (min-width: 768px) {
+  .sec .sec-lead p {
+    font-size: 1.125rem;
+  }
+}
+
+.sec .sec-intro p {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Domains and other literals: a quiet chip, like Console's inline code. */
+.sec code {
+  border-radius: 4px;
+  border: 1px solid hsl(216 11% 91%);
+  background: hsl(240 5% 96%);
+  padding: 1px 5px;
+  font-family: theme("fontFamily.mono");
+  font-size: 0.85em;
+  color: hsl(var(--foreground));
+}
+.dark .sec code {
+  border-color: hsl(0 0% 18%);
+  background: hsl(0 0% 100% / 0.05);
+}
+
+.sec a.sec-link {
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-color: hsl(240 5% 84%);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s;
+}
+.sec a.sec-link:hover {
+  text-decoration-color: currentColor;
+}
+.dark .sec a.sec-link {
+  text-decoration-color: hsl(0 0% 100% / 0.3);
+}
+
+/* Page tabs scroll sideways on small screens without a visible bar. */
+.sec .sec-tabs {
+  scrollbar-width: none;
+}
+.sec .sec-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* FAQ: native details, a plus that turns into a cross. */
+.sec .sec-faq summary::-webkit-details-marker {
+  display: none;
+}
+.sec .sec-faq[open] .sec-faq-icon {
+  transform: rotate(45deg);
+}
+.sec .sec-faq summary:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Inverted band (safe harbor): a faint dot grid fading in from the right. */
+.sec .sec-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    hsl(var(--background) / 0.14) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  -webkit-mask-image: linear-gradient(to left, #000 10%, transparent 70%);
+  mask-image: linear-gradient(to left, #000 10%, transparent 70%);
+  pointer-events: none;
+}
+.sec .sec-band p {
+  color: hsl(var(--background) / 0.72);
+}
