@@ -2,13 +2,12 @@
 aep: 40
 title: "Continuous Provider Audits"
 author: Anil Murty (@anilmurty)
-status: Draft
+status: Abandoned
 type: Standard
 category: Interface
 created: 2024-12-01
 updated: 2025-01-10
-estimated-completion: 2026-06-15
-roadmap: minor
+superseded-by: 86
 ---
 
 ## Motivation

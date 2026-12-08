@@ -2,12 +2,12 @@
 aep: 58
 title: "Per Node Resources in Console"
 author: Anil Murty (@anilmurty)
-status: Draft
+status: Final
 type: Standard
 category: Interface
 created: 2024-01-05
 updated: 2025-07-07
-estimated-completion: 2026-07-31
+completed: 2026-09-30
 roadmap: minor
 ---
 

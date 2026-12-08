@@ -2,13 +2,11 @@
 aep: 52
 title: Rollover Provider
 author: Anil Murty (@anilmurty)
-status: Draft
+status: Abandoned
 type: Core
 category: Interface
 created: 2024-12-01
 updated: 2024-12-01
-estimated-completion: 2026-08-30
-roadmap: minor
 ---
 
 
