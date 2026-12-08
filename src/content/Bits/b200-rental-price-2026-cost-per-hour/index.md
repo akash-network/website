@@ -1,7 +1,7 @@
 ---
 title: "NVIDIA B200 (Blackwell) GPU Rental Price in 2026: Cost Per Hour and Model Sizing"
 pubDate: 2026-09-24
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-08
 author: "Sandeep Narahari, Contributor"
 description: "NVIDIA B200 GPU rental price in 2026, including cost per hour, Akash pricing, Blackwell GPU specs, model sizing, B200 vs B300, and cloud GPU options."
 tags: ["Guides"]
@@ -12,7 +12,7 @@ metaTitle: "NVIDIA B200 GPU Rental Price 2026 | Cost/Hour & Blackwell"
 metaDescription: "NVIDIA B200 GPU rental price in 2026, including cost per hour, Akash pricing, Blackwell GPU specs, model sizing, B200 vs B300, and cloud GPU options."
 ---
 
-*By Sandeep Narahari, Contributor. Last updated: November 2026. B200 market reference rate from GetDeploying and B300 from gpus.io, August 2026; AWS and Google Cloud list prices checked September 24, 2026; Akash H100 rate checked November 3, 2026; Akash H200 rate checked October 22, 2026.*
+*By Sandeep Narahari, Contributor. Last updated: December 2026.*
 
 On Akash, the [B200](/pricing/gpus/b200/) GPU rental price comes from live provider bids, listed on [Akash GPU pricing](/pricing/gpus/). When no provider has B200 bids open, you can [request access](/next-gen-gpus/) for on-demand or reserved capacity. A rental gives you one NVIDIA B200 with 180GB of HBM3e and 8 TB/s of memory bandwidth, and on-demand deployments need no long-term contract. The cost math below uses a market reference rate of \$6.14 per GPU-hour, the tracked market median from [GetDeploying](https://getdeploying.com/gpus/nvidia-b200-vs-nvidia-h200) in August 2026.
 
@@ -113,7 +113,7 @@ For workloads where LLM decode is primarily limited by GPU memory bandwidth, thi
 | H200 | 141 | 4.8 | \$3.85 (Akash) | \$0.802 | 1.05x | \$0.0273 |
 | H100 SXM | 80 | 3.35 | \$2.73 (Akash) | \$0.815 | 1.06x | \$0.0341 |
 
-*Estimated relative cost per token is calculated from hourly rental cost divided by peak memory bandwidth, with the B200 set to 1.00x. It is a bandwidth-based proxy, not a measured tokens-per-second benchmark. The comparison assumes decode is primarily memory-bandwidth-bound. B200 and B300 rates are tracked market medians from GetDeploying (August 2026); H200 and H100 rates are Akash rates. Specs from [NVIDIA DGX B200](https://www.nvidia.com/en-us/data-center/dgx-b200/) and [NVIDIA H200](https://www.nvidia.com/en-us/data-center/h200/).
+*Estimated relative cost per token is calculated from hourly rental cost divided by peak memory bandwidth, with the B200 set to 1.00x. It is a bandwidth-based proxy, not a measured tokens-per-second benchmark. The comparison assumes decode is primarily memory-bandwidth-bound. B200 and B300 rates are tracked market medians from GetDeploying (August 2026); H200 and H100 rates are Akash rates, checked October 22, 2026 and December 8, 2026. Specs from [NVIDIA DGX B200](https://www.nvidia.com/en-us/data-center/dgx-b200/) and [NVIDIA H200](https://www.nvidia.com/en-us/data-center/h200/).
 
 The B200 and B300 both offer up to 8 TB/s of memory bandwidth, but that does not mean they will deliver identical token throughput in every workload. Actual inference performance depends on factors such as model architecture, quantization, batch size, KV-cache usage, software, and GPU utilization. NVIDIA also gives B300 architectural improvements beyond memory bandwidth, so bandwidth alone should not be used to predict token throughput.
 
@@ -161,7 +161,7 @@ For an 8-GPU configuration running 720 hours, that is \$35,366.40 at the market 
 | Google Cloud A4 (list) | \$8.06 | \$64.44 | \$46,396.80 | 23.8% |
 | AWS P6-B200 (list) | \$14.24 | \$113.93 | \$82,031.62 | 56.9% |
 
-Sources: [Akash GPU pricing](/pricing/gpus/), [GetDeploying](https://getdeploying.com/gpus/nvidia-b200-vs-nvidia-h200), [Google Cloud accelerator-optimized pricing](https://cloud.google.com/products/compute/pricing/accelerator-optimized), and [AWS EC2 on-demand pricing](https://aws.amazon.com/ec2/pricing/on-demand/). Google lists the A4 `a4-highgpu-8g` at \$64.44/hour, while AWS lists `p6-b200.48xlarge` at about \$113.93/hour in us-east-1.
+Sources: [Akash GPU pricing](/pricing/gpus/), [GetDeploying](https://getdeploying.com/gpus/nvidia-b200-vs-nvidia-h200), [Google Cloud accelerator-optimized pricing](https://cloud.google.com/products/compute/pricing/accelerator-optimized), and [AWS EC2 on-demand pricing](https://aws.amazon.com/ec2/pricing/on-demand/). Google lists the A4 `a4-highgpu-8g` at \$64.44/hour, while AWS lists `p6-b200.48xlarge` at about \$113.93/hour in us-east-1, both checked September 24, 2026.
 
 These are 8-B200 GPU configurations, not identical complete server specifications. Hyperscaler instance prices also include host CPU, RAM, storage, and other infrastructure.
 
