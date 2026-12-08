@@ -23,6 +23,9 @@ export type BidCtaGpu = {
   source?: LivePriceSource;
   /** Request-access page for GPUs offered on request (B200, B300). */
   requestHref?: string;
+  /** Set when the post asks for it: the row shows a Reserve button to this page instead of
+   *  a rate. Taken from the GPU page's "Reserve … capacity" link. */
+  reserveHref?: string;
 };
 
 export type BidCta = {
@@ -37,6 +40,12 @@ export type BidCta = {
   requestHref?: string;
   /** Set when the title names a model AkashML serves; the AkashML CTA then links to its page. */
   model?: BidCtaModel;
+};
+
+/** Per-post overrides from the post's frontmatter. */
+export type BidCtaOptions = {
+  /** GPU whose row shows a Reserve button instead of its rate. */
+  reserve?: GpuDetailSlug;
 };
 
 export type BidCtaModel = { name: string; url: string };
@@ -81,7 +90,7 @@ const orList = (items: string[]) =>
     ? `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`
     : items[0];
 
-const toGpu = (slug: GpuDetailSlug): BidCtaGpu => {
+const toGpu = (slug: GpuDetailSlug, reserve = false): BidCtaGpu => {
   const page = GPU_DETAIL_PAGES[slug];
   return {
     name: page.shortName,
@@ -93,10 +102,13 @@ const toGpu = (slug: GpuDetailSlug): BidCtaGpu => {
     requestHref: page.livePrice?.onRequest
       ? `/next-gen-gpus/?gpu=${slug}#request-access`
       : undefined,
+    reserveHref: reserve
+      ? page.hero.ctas.find((link) => link.label.startsWith("Reserve"))?.href
+      : undefined,
   };
 };
 
-export function bidCta(title: string): BidCta {
+export function bidCta(title: string, options: BidCtaOptions = {}): BidCta {
   const named = TITLE_GPUS.map(([pattern, slug]) => ({
     slug,
     index: title.search(pattern),
@@ -105,7 +117,9 @@ export function bidCta(title: string): BidCta {
     .sort((a, b) => a.index - b.index)
     .map(({ slug }) => slug);
 
-  const gpus = (named.length ? named : DEFAULT_GPUS).map(toGpu);
+  const gpus = (named.length ? named : DEFAULT_GPUS).map((slug) =>
+    toGpu(slug, slug === options.reserve),
+  );
   const model = TITLE_MODELS.map(([pattern, model]) => ({
     model,
     index: title.search(pattern),
