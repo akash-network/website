@@ -15,15 +15,15 @@ This section contains comprehensive upgrade guides for node operators and valida
 
 ## Current Network Upgrade
 
-### [Mainnet 20 - Akash v2.3.0](/docs/node-operators/network-upgrades/mainnet-20/)
+### [Mainnet 21 - Akash v2.4.0](/docs/node-operators/network-upgrades/mainnet-21/)
 
 **Status:** Upcoming  
-**Governance Proposal:** [#352](https://www.mintscan.io/akash/proposals/352)  
-**Upgrade Height:** 29,747,417  
-**Estimated Time:** November 30th, 2026 at ~13:30 UTC  
-**Binary Version:** v2.3.0  
+**Governance Proposal:** [#353](https://www.mintscan.io/akash/proposals/353)  
+**Upgrade Height:** 29,880,227  
+**Estimated Time:** December 9th, 2026 at ~14:20 UTC  
+**Binary Version:** v2.4.0  
 
-Complete upgrade guide including the new `x/hold` module, which holds the staking payouts of wallets affected by the Web3Auth social-login compromise, Cosmovisor and manual upgrade instructions, build from source guide, and troubleshooting. Monitor block height and Discord for timing; prepare your node before the upgrade.
+Complete upgrade guide including the new `x/hold` wallet freeze (`MsgFreeze`, which also freezes the wallets affected by the Web3Auth social-login compromise), the new `x/bme` limit on where ACT can move, Cosmovisor and manual upgrade instructions, build from source guide, and troubleshooting. Monitor block height and Discord for timing; prepare your node before the upgrade.
 
 ---
 
