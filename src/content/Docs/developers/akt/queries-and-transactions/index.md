@@ -17,12 +17,14 @@ description: "Query the Akash blockchain and submit transactions for every Akash
 
 | Group             | Modules and commands                                                                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Akash             | `deployment`, `market`, `provider`, `cert`, `audit`, `escrow`, `oracle`, `bme`, `sink`                                                |
+| Akash             | `deployment`, `market`, `provider`, `cert`, `audit`, `escrow`, `oracle`, `bme`, `sink`, `hold`                                        |
 | Cosmos SDK        | `auth`, `bank`, `staking`, `distribution`, `gov`, `authz`, `feegrant`, `slashing`, `vesting`, `upgrade`, `evidence`, `mint`, `params` |
 | IBC               | `ibc`, `ibc-transfer`                                                                                                                 |
 | CosmWasm          | Contract queries plus `store`, `instantiate`, `execute`, `migrate`, and administration transactions                                   |
 | Chain utilities   | Blocks, transaction lookup, module addresses, broadcast, encode, and decode                                                           |
 | Signing utilities | `sign`, `sign-batch`, `multi-sign`, and `validate-signatures`                                                                         |
+
+The [Hold guide](/docs/developers/akt/hold) covers wallet freezes, held-balance queries, and governance parameter updates. Hold transactions require akt v1.1.3 or later and a chain running node v2.4.0's Hold API.
 
 ---
 
