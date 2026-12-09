@@ -24,7 +24,7 @@ description: "Query the Akash blockchain and submit transactions for every Akash
 | Chain utilities   | Blocks, transaction lookup, module addresses, broadcast, encode, and decode                                                           |
 | Signing utilities | `sign`, `sign-batch`, `multi-sign`, and `validate-signatures`                                                                         |
 
-The [Hold guide](/docs/developers/akt/hold) covers wallet freezes, held-balance queries, and governance parameter updates. Hold transactions require akt v1.1.3 or later and a chain running node v2.4.0's Hold API.
+The [Hold guide](/docs/developers/akt/hold) covers wallet freezes, held-balance queries, and governance parameter updates.
 
 ---
 

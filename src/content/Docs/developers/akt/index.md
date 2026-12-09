@@ -54,7 +54,7 @@ Use the Sink commands in akt v1.1.1 for deposits, composite transfer queries, re
 
 ### [Hold](/docs/developers/akt/hold)
 
-Freeze a wallet, query held staking payouts, and propose changes to the messages frozen wallets may use with akt v1.1.3.
+Freeze a wallet, query held staking payouts, and propose changes to the messages frozen wallets may use.
 
 ### [Network Monitor](/docs/developers/akt/monitor)
 

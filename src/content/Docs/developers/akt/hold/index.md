@@ -9,9 +9,7 @@ description: "Freeze an Akash wallet, query held staking payouts, and propose ch
 
 Use the `hold` commands to freeze a wallet, inspect its held funds, and propose changes to the messages frozen wallets may use. Hold keeps completed unbonding payouts and distribution payouts, including staking rewards, in the module account for each frozen wallet.
 
-These commands require [akt v1.1.3](https://github.com/akash-network/akt/releases/tag/v1.1.3) or later and a chain running the Hold API introduced in [node v2.4.0](https://github.com/akash-network/node/releases/tag/v2.4.0). The examples were verified on a local chain running node v2.4.0-rc0 with the published akt v1.1.3 binary. See [Mainnet 21](/docs/node-operators/network-upgrades/mainnet-21) for the network upgrade.
-
-**Important:** An unfreezing solution is planned, with details to be announced later. AKT v1.1.3 does not currently provide an unfreeze transaction or a command to withdraw held funds. A freeze restricts the wallet's transactions and incoming transfers. Read the current rules before signing.
+**Important:** An unfreezing solution is planned, with details to be announced later. The CLI does not currently provide an unfreeze transaction or a command to withdraw held funds. A freeze restricts the wallet's transactions and incoming transfers. Read the current rules before signing.
 
 ## Contents
 
@@ -26,15 +24,14 @@ These commands require [akt v1.1.3](https://github.com/akash-network/akt/release
 
 Configure a chain context and a funded signing account using [Contexts and configuration](/docs/developers/akt/configuration). Hold transactions use your local keyring. They are not Console managed-wallet operations.
 
-Confirm your binary version and selected network before signing:
+Confirm your selected network before signing:
 
 ```bash
-akt version
 akt context show
 akt query hold params -o json
 ```
 
-The `params` query returns `allowed_msgs`, the complete list of message type URLs a frozen wallet may sign or pay fees for. The node v2.4.0 defaults allow closing deployments and leases:
+The `params` query returns `allowed_msgs`, the complete list of message type URLs a frozen wallet may sign or pay fees for. The default Hold rules allow closing deployments and leases:
 
 ```json
 {
@@ -159,7 +156,7 @@ Export the current parameter object:
 akt query hold params -o json > hold-params.json
 ```
 
-Edit `hold-params.json`. The file replaces the complete parameter set, so retain every message you intend to keep allowed. To permit unstaking after a freeze, add `/cosmos.staking.v1beta1.MsgUndelegate`. On a chain using the v2.4.0 defaults, the resulting file is:
+Edit `hold-params.json`. The file replaces the complete parameter set, so retain every message you intend to keep allowed. To permit unstaking after a freeze, add `/cosmos.staking.v1beta1.MsgUndelegate`. On a chain using the default Hold rules, the resulting file is:
 
 ```json
 {
@@ -207,4 +204,4 @@ After the proposal passes and executes, run `akt query hold params -o json` agai
 - [Contexts and configuration](/docs/developers/akt/configuration) - Select the network, keyring, and signing account
 - [Queries and transactions](/docs/developers/akt/queries-and-transactions) - Transaction confirmation, output formats, and common flags
 - [Commands reference](/docs/developers/akt/commands-reference) - AKT command groups
-- [Mainnet 21](/docs/node-operators/network-upgrades/mainnet-21) - Hold behavior introduced in node v2.4.0
+- [Mainnet 21](/docs/node-operators/network-upgrades/mainnet-21) - Hold module behavior and the network upgrade
