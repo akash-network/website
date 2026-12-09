@@ -488,7 +488,7 @@ Owner and status filters are positional. Use `--page-key` with the returned curs
 
 ### Hold
 
-The [Hold commands](/docs/developers/akt/hold) are available in akt v1.1.3. Use a chain running node v2.4.0's Hold API.
+See the [Hold guide](/docs/developers/akt/hold) for usage and examples.
 
 ```bash
 akt query hold params
@@ -566,7 +566,7 @@ akt tx gov vote 42 yes
 
 ### Hold
 
-**Important:** An unfreezing solution is planned, with details to be announced later. AKT v1.1.3 does not currently provide an unfreeze transaction. Read the [Hold guide](/docs/developers/akt/hold) before signing.
+**Important:** An unfreezing solution is planned, with details to be announced later. The CLI does not currently provide an unfreeze transaction. Read the [Hold guide](/docs/developers/akt/hold) before signing.
 
 ```bash
 akt tx hold freeze --from <wallet-key> --generate-only -o json
