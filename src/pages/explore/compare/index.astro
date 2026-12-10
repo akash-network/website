@@ -30,11 +30,20 @@ const livePages = new Set(
 const comparePath = (slug: string) =>
   livePages.has(slug) ? `/explore/compare/${slug}/` : undefined;
 
-const assurances = [
-  "Trusted by Razer, Venice, Astria and Prime Intellect",
-  "No egress fees",
-  "Pay by card in USD",
+// Logos from /images/trusted-by, sized like the enterprise page. Astria has no
+// logo file in the repo yet, so it shows as a text wordmark.
+const trustedBy: { title: string; image?: string; height?: number }[] = [
+  { title: "Razer", image: "/images/trusted-by/razer.svg", height: 16 },
+  { title: "Venice", image: "/images/trusted-by/venice.svg", height: 30 },
+  { title: "Astria" },
+  {
+    title: "Prime Intellect",
+    image: "/images/trusted-by/primeintellect.svg",
+    height: 26,
+  },
 ];
+
+const assurances = ["No egress fees", "Pay by card in USD"];
 
 type Row = {
   name: string;
@@ -47,50 +56,58 @@ type Row = {
   source?: string;
 };
 
-// Checked against each provider's own docs on December 1, 2026.
+// Checked against each provider's own docs on December 10, 2026. Inline
+// `[label](href)` in a cell renders via `renderInline` and links the source.
 const gpuProviders: Row[] = [
   {
     name: "Akash",
     access:
-      "Self-serve form in Console, no quota or approval; live GPU availability shows as you configure, from one GPU to full 8-GPU nodes",
+      "[Self-serve form in Console](/blog/introducing-developer-specific-workflows-in-akash-console/), [no quota](/use-cases/ai-inference-and-training/) or approval; live GPU availability shows as you configure, [from one GPU to full 8-GPU nodes](/docs/learn/core-concepts/gpu-deployments/)",
     operator:
-      "Verified Enterprise data centers with redundant power and networking, or specialized GPU operators. Every bid names the provider, region and uptime, and you choose",
+      "[Verified Enterprise data centers](/docs/learn/core-concepts/providers-leases/#audited-providers) with redundant power and networking, or specialized GPU operators. [Every bid names the provider, region and uptime](/docs/learn/core-concepts/providers-leases/), and you choose",
     enterprise:
-      "Reserved bare-metal clusters with NVLink, InfiniBand and an SLA; SOC 2 compliant providers for enterprise; confidential computing on CPU and GPU, with attestation (early access)",
+      "[Reserved bare-metal clusters](/use-cases/enterprise/) with NVLink, [InfiniBand and an SLA](/use-cases/enterprise/); [SOC 2 compliant providers](/use-cases/enterprise/) for enterprise; [confidential computing on CPU and GPU, with attestation](/docs/learn/core-concepts/confidential-compute/) (early access)",
     lockIn:
-      "Any Docker image; the same configuration runs on any provider; no egress fees; close any time",
+      "Any Docker image; the same configuration runs on any provider; [no egress fees](/pricing/gpus/); close any time",
   },
   {
     name: "RunPod",
     source: "https://www.runpod.io/",
     slug: "akash-vs-runpod",
-    access: "Self-serve per-GPU Pods; Instant Clusters up to 64 GPUs",
+    access:
+      "[Self-serve per-GPU Pods](https://docs.runpod.io/pods/manage-pods#deploy-a-pod); [self-serve Instant Clusters up to 64 GPUs](https://docs.runpod.io/instant-clusters#supported-hardware)",
     operator:
-      "RunPod places Pods in Secure Cloud (T3/T4 data centers) or Community Cloud",
-    enterprise: "Serverless endpoints; no confidential computing listed",
+      "Pods run in [Secure Cloud (T3/T4 data centers) or Community Cloud](https://docs.runpod.io/pods/overview#pod-types)",
+    enterprise:
+      "[Serverless endpoints](https://docs.runpod.io/serverless/overview); [no confidential computing in RunPod's security docs](https://docs.runpod.io/references/security-and-compliance)",
     lockIn:
-      "Docker images; no Docker Compose or Docker daemon of your own; no egress fees",
+      "Docker images; [no Docker Compose or Docker daemon of your own](https://docs.runpod.io/pods/overview#limitations); [no egress fees](https://docs.runpod.io/pods/overview#pricing)",
   },
   {
     name: "Vast.ai",
     source: "https://vast.ai/",
     slug: "akash-vs-vast-ai",
     access:
-      "Self-serve host listings; interruptible tier is paused when outbid",
-    operator: "Independent hosts; Secure Cloud tier for certified data centers",
-    enterprise: "Custom clusters through sales; no published SLA terms",
+      "Self-serve host listings; [interruptible tier is paused when outbid](https://docs.vast.ai/guides/instances/choosing/instance-types#interruptible-instances)",
+    operator:
+      "Independent hosts; [Secure Cloud tier](https://docs.vast.ai/guides/reference/faq/general#what-is-the-secure-cloud-filter) for certified data centers",
+    enterprise:
+      "[Custom clusters through sales](https://vast.ai/products/clusters); [no published uptime SLA or service credits](https://vast.ai/terms)",
     lockIn:
-      "Bandwidth billed per byte at host-set rates; volumes tied to one machine",
+      "[Bandwidth billed per byte at host-set rates](https://docs.vast.ai/guides/pricing#rental-models-at-a-glance); [volumes tied to one machine](https://docs.vast.ai/guides/instances/storage/volumes#can-i-use-my-volume-on-a-different-machine)",
   },
   {
     name: "Lambda",
     source: "https://lambda.com/",
     slug: "akash-vs-lambda-labs",
-    access: "Self-serve, first-come; new accounts start with an instance limit",
-    operator: "Lambda, in its own regions",
+    access:
+      "Self-serve, first-come; new accounts start with an [instance limit](https://docs.lambda.com/public-cloud/on-demand/creating-managing-instances/#launching-instances)",
+    operator:
+      "Lambda, in [15 Lambda regions](https://docs.lambda.com/public-cloud/on-demand/#regions)",
     enterprise:
-      "1-Click Clusters on InfiniBand, from 2 weeks to over a year; ISO 27001, SOC 2 Type II",
-    lockIn: "A VM with Lambda Stack; no egress fees",
+      "[1-Click Clusters on InfiniBand](https://lambda.com/1-click-clusters), from 2 weeks to over a year; [ISO 27001, SOC 2 Type II](https://lambda.com/trust)",
+    lockIn:
+      "[A VM with Lambda Stack](https://docs.lambda.com/public-cloud/on-demand/); [no egress fees](https://docs.lambda.com/public-cloud/billing/)",
   },
   {
     name: "CoreWeave",
@@ -128,12 +145,14 @@ const gpuProviders: Row[] = [
     name: "AWS",
     source: "https://aws.amazon.com/",
     slug: "akash-vs-aws",
-    access: "GPU (P-instance) quota starts at 0; request an increase first",
-    operator: "AWS, in 39 regions",
+    access:
+      "GPU (P-instance) [quota starts at 0](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html#ec2-on-demand-instances-limits); request an increase first",
+    operator:
+      "AWS, in [39 regions](https://aws.amazon.com/about-aws/global-infrastructure/)",
     enterprise:
-      "EC2 SLA; SOC, FedRAMP and HIPAA programs; Nitro Enclaves (vCPU and memory only, no GPU)",
+      "[EC2 SLA](https://aws.amazon.com/compute/sla/); [SOC, FedRAMP and HIPAA programs](https://aws.amazon.com/compliance/programs/); [Nitro Enclaves](https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave-concepts.html#term-enclave) (isolate vCPUs and memory only)",
     lockIn:
-      "Egress billed per GB after 100 GB a month; best rates need 1- or 3-year terms",
+      "[Egress billed per GB after 100 GB a month](https://aws.amazon.com/ec2/pricing/on-demand/); [Savings Plans discounts need 1- or 3-year terms](https://aws.amazon.com/savingsplans/compute-pricing/)",
   },
 ];
 
@@ -141,58 +160,64 @@ const appPlatforms: Row[] = [
   {
     name: "Akash",
     access:
-      "Add a GPU service next to your web service in the same deployment, on demand; or call open models through AkashML's OpenAI-compatible API",
+      "Add a GPU service next to your web service in the same deployment, on demand; or call open models through [AkashML's OpenAI-compatible API](https://akashml.com/)",
     operator:
-      "Verified Enterprise data centers or specialized GPU operators; you choose from the bids",
+      "[Verified Enterprise data centers](/docs/learn/core-concepts/providers-leases/#audited-providers) or specialized GPU operators; you choose from the bids",
     enterprise:
-      "Reserved clusters with an SLA; SOC 2 compliant providers for enterprise; confidential computing on CPU and GPU, with attestation (early access)",
+      "Reserved clusters with an SLA; [SOC 2 compliant providers](/use-cases/enterprise/) for enterprise; [confidential computing on CPU and GPU, with attestation](/docs/learn/core-concepts/confidential-compute/) (early access)",
     lockIn:
-      "Any Docker image, including your own database; set replicas per service; no egress fees",
+      "Any Docker image, including your own database; set replicas per service; [no egress fees](/pricing/gpus/)",
   },
   {
     name: "Render",
     source: "https://render.com/",
     slug: "akash-vs-render",
-    access: "No GPU compute plans",
+    access:
+      "[No GPU compute plans](https://render.com/articles/building-ai-apps-in-highly-regulated-environments)",
     operator:
-      "Render, in 5 regions (Oregon, Ohio, Virginia, Frankfurt, Singapore)",
+      "Render, in [5 regions](https://render.com/docs/regions) (Oregon, Ohio, Virginia, Frankfurt, Singapore)",
     enterprise:
-      "SOC 2 Type II, ISO 27001; HIPAA-enabled workspaces on Scale and up; contractual SLAs on Enterprise",
+      "[SOC 2 Type II, ISO 27001](https://render.com/security); [HIPAA-enabled workspaces on Scale and up; contractual SLAs on Enterprise](https://render.com/pricing)",
     lockIn:
-      "Fixed compute plan sizes; outbound bandwidth billed per GB past the plan allowance",
+      "[Fixed instance sizes for services; outbound bandwidth billed per GB past the plan allowance](https://render.com/pricing)",
   },
   {
     name: "Railway",
     source: "https://railway.com/",
     slug: "akash-vs-railway",
     access:
-      "No GPU instances; Railway's docs send GPU work to an external provider",
-    operator: "Railway, on hardware it owns, in 4 regions",
+      "[No GPU instances](https://railway.com/guides/ai-api-hosted-inference); Railway's docs send GPU work to an external provider",
+    operator:
+      "Railway, on [hardware it owns](https://docs.railway.com/enterprise/security), in [4 regions](https://docs.railway.com/deployments/regions)",
     enterprise:
-      "Managed Postgres, MySQL, Redis and MongoDB with high-availability options",
+      "[Managed Postgres, MySQL, Redis and MongoDB](https://docs.railway.com/databases) with high-availability options",
     lockIn:
-      "Egress billed per GB; railway.json and railway.toml deprecated for .railway/railway.ts",
+      "[Egress billed per GB](https://railway.com/pricing); [railway.json and railway.toml deprecated](https://docs.railway.com/config-as-code/reference) for .railway/railway.ts",
   },
   {
     name: "Fly.io",
     source: "https://fly.io/",
     slug: "akash-vs-fly-io",
-    access: "GPUs deprecated; no GPU Machines on its pricing page",
-    operator: "Fly.io, on its own servers, in many regions behind Anycast",
-    enterprise: "Managed Postgres with backups and high availability",
+    access:
+      "[GPUs deprecated](https://fly.io/blog/what-are-these-gpus-really/); [no GPU Machines on its pricing page](https://docs.fly.io/about/pricing)",
+    operator:
+      "Fly.io, on its own servers, in many regions [behind Anycast](https://docs.fly.io/reference/regions)",
+    enterprise:
+      "[Managed Postgres](https://docs.fly.io/postgres) with backups and high availability",
     lockIn:
-      "Outbound data billed per GB, higher outside North America and Europe",
+      "[Outbound data billed per GB](https://docs.fly.io/about/pricing), higher outside North America and Europe",
   },
   {
     name: "Heroku",
     source: "https://www.heroku.com/",
     slug: "akash-vs-heroku",
-    access: "No GPU dynos; hosted models only, through Managed Inference",
-    operator: "Heroku, a Salesforce company",
+    access:
+      "[No GPU dynos](https://devcenter.heroku.com/articles/dyno-sizes); hosted models only, through [Managed Inference](https://devcenter.heroku.com/articles/heroku-inference)",
+    operator: "Heroku, [a Salesforce company](https://www.heroku.com/about/)",
     enterprise:
-      "Private and Shield dynos in Private Spaces for Teams and Enterprise; new Enterprise contracts no longer offered (Feb 2026)",
+      "Private and Shield dynos in [Private Spaces](https://devcenter.heroku.com/articles/private-spaces) for Teams and Enterprise; [new Enterprise contracts only in limited cases](https://www.heroku.com/blog/an-update-on-heroku/) (since Feb 2026)",
     lockIn:
-      "Dyno sizes in fixed steps; 2 TB per app per month soft bandwidth limit; Eco dynos sleep",
+      "Dyno sizes in fixed steps; [2 TB per app per month](https://devcenter.heroku.com/articles/limits#network) soft bandwidth limit; [Eco dynos sleep](https://devcenter.heroku.com/articles/eco-dyno-hours#dyno-sleeping)",
   },
 ];
 
@@ -342,19 +367,19 @@ const switchProof = [
 const platformTiles = [
   {
     title: "Organizations, projects and budgets.",
-    text: "Team accounts with roles, up to 10 projects each, and a monthly budget per project with spend alerts.",
+    text: "Team accounts with roles, [up to 10 projects](/docs/developers/deployment/akash-console/organizations-and-projects/) each, and a [monthly budget](/docs/developers/deployment/akash-console/organizations-and-projects/) per project with spend alerts.",
   },
   {
-    title: "Console API.",
+    title: "[Console API](/docs/api-documentation/console-api/).",
     text: "Create, update and close deployments over plain HTTP, with API keys limited to one team or one project.",
   },
   {
     title: "InfiniBand for multi-node training.",
-    text: "Turn on GPU interconnect in Console and pick InfiniBand or RoCE; only providers with that fabric bid, and the provider sets up NCCL for you. Multi-node Ray clusters are supported for training and fine-tuning.",
+    text: "Turn on GPU interconnect in Console and pick [InfiniBand or RoCE](/docs/learn/core-concepts/gpu-deployments/); only providers with that fabric bid, and the provider sets up NCCL for you. Multi-node Ray clusters are supported for training and fine-tuning.",
   },
   {
     title: "Deploy from your AI coding agent.",
-    text: "Install the Akash skill in Claude Code, Codex or OpenCode and deploy from a plain-language prompt; an MCP server gives other assistants the same tools.",
+    text: "Install the [Akash skill](/docs/developers/akt/agent-skill/) in Claude Code, Codex or OpenCode and deploy from a plain-language prompt; an [MCP server](/docs/developers/akt/mcp/) gives other assistants the same tools.",
   },
   {
     title: "1-click templates.",
@@ -376,7 +401,7 @@ const faq = [
   {
     question: "Which companies offer GPU as a service?",
     answer:
-      "By type: AWS among the hyperscalers; CoreWeave, Lambda and Nebius among the neoclouds; and RunPod, Vast.ai, Paperspace and Akash among the GPU clouds and marketplaces. Render, Railway, Heroku and Fly.io are app platforms: they run web apps but don't offer GPUs for your own models, and Fly.io has deprecated its GPUs.",
+      "Hyperscalers such as AWS, neoclouds such as CoreWeave, Lambda and Nebius, and GPU clouds and marketplaces such as Akash, RunPod, Vast.ai and Paperspace (now part of DigitalOcean). App platforms such as Render, Railway, Heroku and Fly.io don't offer GPUs for your own models.",
   },
   {
     question: "How do I choose a GPU cloud provider?",
@@ -384,12 +409,12 @@ const faq = [
   },
   {
     question: "Which GPU as a service providers offer dedicated GPU clusters?",
-    answer: `Most of the GPU providers compared here do, on different terms. CoreWeave sells InfiniBand clusters through its sales team, Lambda offers 1-Click Clusters on InfiniBand for two weeks to a year, Nebius runs InfiniBand clusters with managed Slurm, and RunPod has Instant Clusters of up to 64 GPUs. On Akash there are two routes to a GPU cluster for AI training: turn on InfiniBand or RoCE in Console for a self-serve multi-node deployment, or reserve a dedicated bare-metal enterprise GPU cluster with NVLink, InfiniBand and an SLA. See [Akash for enterprise](${ENTERPRISE_URL}).`,
+    answer: `Akash, CoreWeave, Lambda, Nebius and RunPod all offer GPU clusters, on different terms. On Akash, you can turn on InfiniBand in Console for a self-serve multi-node deployment, or [reserve a dedicated bare-metal cluster with an SLA](${ENTERPRISE_URL}). Lambda rents InfiniBand clusters from two weeks, and RunPod's self-serve clusters go up to 64 GPUs.`,
   },
   {
     question: "Which GPU cloud providers offer confidential computing on GPUs?",
     answer:
-      "Check each provider's security docs, because support varies: among the providers compared here, AWS Nitro Enclaves cover CPU workloads only and RunPod lists no confidential computing. On Akash, GPU confidential computing is a setting in Console: choose CPU-only or CPU and GPU, and the deployment runs inside a hardware trusted execution environment (AMD SEV-SNP or Intel TDX, with NVIDIA GPU confidential computing), with attestation to prove it. The feature is in early access.",
+      "Akash offers GPU confidential computing as a Console setting, in early access: your deployment runs in a hardware trusted execution environment, with attestation to prove it. Among the other providers compared here, AWS Nitro Enclaves isolate only vCPUs and memory, and RunPod's security docs list no confidential computing.",
   },
 ];
 
@@ -484,18 +509,12 @@ const textLink =
         </p>
       </div>
       <div class="flex flex-wrap items-start gap-3">
-        <a
-          href={SALES_URL}
-          class={buttonClass("primary")}
-          data-hub-event="hub_quote_click"
-          data-hub-location="hero">Talk to sales</a
-        >
         <div class="flex flex-col gap-1.5">
           <a
             href={CONSOLE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            class={buttonClass("outline")}
+            class={buttonClass("primary")}
             data-hub-event="hub_trial_click"
             data-hub-location="hero"
           >
@@ -506,25 +525,55 @@ const textLink =
           </span>
         </div>
       </div>
-      <ul
-        class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground"
+      <div
+        class="flex max-w-3xl flex-col gap-5 border-t border-zinc-200 pt-6 dark:border-white/10"
       >
-        {
-          assurances.map((item) => (
-            <li class="flex items-center gap-2">
-              <Check
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-foreground"
-              />
-              {item}
-            </li>
-          ))
-        }
-        <li>
-          <a href={CASE_STUDIES_URL} class={textLink}>Read the case studies →</a
-          >
-        </li>
-      </ul>
+        <p
+          class="text-xs font-medium uppercase tracking-widest text-muted-foreground"
+        >
+          Trusted by
+        </p>
+        <div
+          class="grid grid-cols-2 items-center gap-x-8 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-12"
+        >
+          {
+            trustedBy.map((item) =>
+              item.image ? (
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  style={`height: ${item.height}px`}
+                  class="w-auto opacity-70 grayscale dark:invert"
+                />
+              ) : (
+                <span class="text-xl font-medium leading-none tracking-tight text-zinc-500 dark:text-zinc-400">
+                  {item.title}
+                </span>
+              ),
+            )
+          }
+        </div>
+        <ul
+          class="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground"
+        >
+          {
+            assurances.map((item) => (
+              <li class="flex items-center gap-2">
+                <Check
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-foreground"
+                />
+                {item}
+              </li>
+            ))
+          }
+          <li>
+            <a href={CASE_STUDIES_URL} class={textLink}>
+              Read the case studies →
+            </a>
+          </li>
+        </ul>
+      </div>
       <p class="text-xs text-muted-foreground">
         Last updated:{" "}
         <time datetime={isoDate(updated)}>
@@ -552,7 +601,7 @@ const textLink =
       <div class="flex max-w-3xl flex-col gap-3">
         <h2 class={h2}>Cloud GPU providers comparison</h2>
         <p class={note}>
-          Checked against each provider's own docs on December 1, 2026. For
+          Checked against each provider's own docs on December 10, 2026. For
           Akash's live GPU-hour prices, see the <a
             href={PRICING_URL}
             class={textLink}>GPU pricing page</a
@@ -616,9 +665,10 @@ const textLink =
                         )}
                       </th>
                       {columns.map((column) => (
-                        <td class="px-5 py-4 align-top leading-relaxed text-muted-foreground">
-                          {row[column.key]}
-                        </td>
+                        <td
+                          class="px-5 py-4 align-top leading-relaxed text-muted-foreground"
+                          set:html={renderInline(row[column.key])}
+                        />
                       ))}
                       <td class="whitespace-nowrap px-5 py-4 align-top">
                         {row.href ? (
@@ -669,7 +719,7 @@ const textLink =
               }
             </ul>
           </div>
-          <div class="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col">
+          <div class="flex shrink-0 flex-col gap-1.5">
             <a
               href={SALES_URL}
               class="group inline-flex h-11 items-center justify-center gap-2 rounded-md bg-white px-6 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
@@ -682,16 +732,9 @@ const textLink =
                 className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
               />
             </a>
-            <a
-              href={CONSOLE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex h-11 items-center justify-center rounded-md border border-white/20 px-6 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              data-hub-event="hub_trial_click"
-              data-hub-location="table"
-            >
-              Start free trial
-            </a>
+            <span class="text-xs text-white/60">
+              Reserved clusters with an SLA, from SOC 2 compliant providers
+            </span>
           </div>
         </div>
       </div>
@@ -775,8 +818,11 @@ const textLink =
           platformTiles.map((tile) => (
             <li class={`${card} p-5`}>
               <p class={note}>
-                <span class="font-medium text-foreground">{tile.title}</span>{" "}
-                {tile.text}
+                <span
+                  class="font-medium text-foreground"
+                  set:html={renderInline(tile.title)}
+                />{" "}
+                <Fragment set:html={renderInline(tile.text)} />
               </p>
             </li>
           ))
@@ -833,23 +879,20 @@ const textLink =
         Start self-serve in minutes with a free trial, or talk to sales about a
         reserved cluster.
       </p>
-      <div class="flex flex-wrap justify-center gap-3">
-        <a
-          href={SALES_URL}
-          class={buttonClass("primary")}
-          data-hub-event="hub_quote_click"
-          data-hub-location="footer">Talk to sales</a
-        >
+      <div class="flex flex-col items-center gap-1.5">
         <a
           href={CONSOLE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          class={buttonClass("outline")}
+          class={buttonClass("primary")}
           data-hub-event="hub_trial_click"
           data-hub-location="footer"
         >
           Start free trial
         </a>
+        <span class="text-xs text-muted-foreground">
+          Start self-serve in minutes. $1 in free credit, no card needed
+        </span>
       </div>
     </section>
   </div>
