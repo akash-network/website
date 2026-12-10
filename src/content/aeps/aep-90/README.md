@@ -7,6 +7,7 @@ status: Draft
 type: Standard
 category: Core
 created: 2026-08-24
+estimated-completion: 2027-03-31
 discussions-to: https://github.com/orgs/akash-network/discussions
 roadmap: major
 ---

@@ -1,0 +1,146 @@
+---
+import SecurityHero from "@/components/security/security-hero.astro";
+import SecuritySection from "@/components/security/security-section.astro";
+import SecurityShell from "@/components/security/security-shell.astro";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { ArrowRight, BadgeCheck, Check, ListChecks, Plus } from "lucide-react";
+
+const fromUs = [
+  "We acknowledge every report, so you know it reached a person.",
+  "We keep you updated while we investigate and fix it.",
+  "We don't pursue or support legal action against researchers who act in good faith under these rules.",
+  "We'll agree disclosure timing with you.",
+];
+
+const fromYou = [
+  "Test only what's listed under Scope, with accounts you own.",
+  "Stop as soon as you've shown the issue, and never touch other people's data.",
+  "Give us a fair chance to fix it before you share it anywhere.",
+];
+
+const commitments = [
+  { icon: BadgeCheck, title: "What you can expect from us", items: fromUs },
+  { icon: ListChecks, title: "What we ask of you", items: fromYou },
+];
+
+// Answers are trusted, static HTML (a few contain <code>).
+const faqs = [
+  {
+    q: "Is the Akash chain, provider software or the akash.network website in scope?",
+    a: "Not right now. Only <code>console.akash.network</code> and <code>akashml.com</code> are in scope, so findings elsewhere aren't eligible.",
+  },
+  {
+    q: "I found someone else's data while testing. What do I do?",
+    a: "Stop, don't copy or keep it, and report it right away. That keeps you inside safe harbor and lets us protect the person it belongs to.",
+  },
+  {
+    q: "How much will I get paid?",
+    a: "It depends on severity and real-world impact, and we look at each report on its own. Amounts aren't published, and rewards are at Overclock Labs' discretion.",
+  },
+  {
+    q: "Two people reported the same bug. Who gets the reward?",
+    a: "The first clear report of an issue. Later reports of the same issue count as duplicates.",
+  },
+  {
+    q: "How long until I hear back?",
+    a: "You get a reference number and an email as soon as you submit.",
+  },
+  {
+    q: "Who reads my report?",
+    a: "The Overclock Labs security team.",
+  },
+];
+---
+
+<SecurityShell
+  title="Overview"
+  description="Found a security bug in Akash Console or AkashML? Tell us first. Scope, rules, safe harbor, rewards and how to report."
+  current="overview"
+>
+  <SecurityHero
+    title="Found a security bug in Akash Console or AkashML? Tell us first."
+  >
+    <p>
+      A security bug in Akash Console or AkashML affects the people who build on
+      them, so it's never just ours to worry about. If you find one, we want to
+      hear about it before anyone else does, and we'll treat you as a partner
+      while we fix it.
+    </p>
+    <p>
+      This page explains what you can test, how to test it safely, and how to
+      report what you find. Good reports for valid, in-scope issues can earn a
+      reward, which means careful research here is worth your time.
+    </p>
+    <Fragment slot="actions">
+      <a
+        href="/security/report/"
+        class={cn(buttonVariants({ variant: "default" }), "gap-1.5 px-5")}
+      >
+        Report a vulnerability
+        <ArrowRight className="h-4 w-4" />
+      </a>
+      <a
+        href="/security/scope/"
+        class={cn(buttonVariants({ variant: "outline" }), "px-5")}
+      >
+        Read the scope
+      </a>
+    </Fragment>
+  </SecurityHero>
+
+  <section
+    class="container-wide mt-16 md:mt-24"
+    aria-label="What you can expect, and what we ask"
+  >
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {
+        commitments.map((c) => (
+          <div class="rounded-xl border bg-background p-6 shadow-sm md:p-8">
+            <div class="flex items-center gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border text-foreground">
+                <c.icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <h2 class="text-xl font-semibold text-foreground">{c.title}</h2>
+            </div>
+            <ul class="mt-6 border-t" role="list">
+              {c.items.map((item) => (
+                <li class="flex items-start gap-3 border-b py-4 last:border-b-0 last:pb-0">
+                  <Check
+                    className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
+                    aria-hidden="true"
+                  />
+                  <span class="text-sm leading-relaxed text-para md:text-[15px]">
+                    {item}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <SecuritySection id="questions" title="Questions">
+    <div class="border-t">
+      {
+        faqs.map((f) => (
+          <details class="sec-faq group border-b">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-base font-medium text-foreground">
+              {f.q}
+              <Plus
+                className="sec-faq-icon h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200"
+                aria-hidden="true"
+              />
+            </summary>
+            <p
+              class="max-w-[640px] pb-5 text-sm leading-relaxed text-para"
+              set:html={f.a}
+            />
+          </details>
+        ))
+      }
+    </div>
+  </SecuritySection>
+</SecurityShell>

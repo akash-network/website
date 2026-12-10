@@ -486,6 +486,22 @@ Owner and status filters are positional. Use `--page-key` with the returned curs
 
 ---
 
+### Hold
+
+See the [Hold guide](/docs/developers/akt/hold) for usage and examples.
+
+```bash
+akt query hold params
+akt query hold pending-wallets --limit 50
+akt query hold balance <wallet-address>
+akt query hold balance
+akt query hold balances --limit 50
+```
+
+`balance` uses the context's default account when no address is supplied. `pending-wallets` includes frozen wallets with no held coins. Both list queries support pagination and historical `--height` reads. All four queries support pretty, JSON, and YAML output.
+
+---
+
 ## Transaction Commands
 
 All transaction commands accept `--from`, `--gas`, `--gas-prices`, `--fees`, `--broadcast-mode`, `--yes`, `--dry-run`, and other standard flags. Defaults come from the active context. Gas-price-derived fees cannot fall below the selected network's configured price; fixed `--fees` values bypass that calculation.
@@ -545,6 +561,20 @@ akt tx staking delegate akashvaloper1... 1000000uakt
 # Vote on a governance proposal
 akt tx gov vote 42 yes
 ```
+
+---
+
+### Hold
+
+**Important:** An unfreezing solution is planned, with details to be announced later. The CLI does not currently provide an unfreeze transaction. Read the [Hold guide](/docs/developers/akt/hold) before signing.
+
+```bash
+akt tx hold freeze --from <wallet-key> --generate-only -o json
+akt tx hold freeze --from <wallet-key>
+akt tx hold propose-params <params.json> --deposit <proposal-deposit> --from <proposer-key>
+```
+
+`freeze` uses the signing wallet and takes no address argument. `propose-params` submits a complete parameter replacement through governance. Frozen wallets can unbond only if the chain's `allowed_msgs` includes `/cosmos.staking.v1beta1.MsgUndelegate`.
 
 ---
 

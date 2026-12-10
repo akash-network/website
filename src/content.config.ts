@@ -1,3 +1,4 @@
+import { GPU_DETAIL_SLUGS } from "@/lib/gpu-detail-pages/slugs";
 import { aboutSchema } from "@/utils/schema/about";
 import {
   brandReleasesInsightsSchema,
@@ -58,6 +59,8 @@ const bits = defineCollection({
       draft: z.coerce.boolean().optional().default(false),
       metaTitle: z.string().optional(),
       metaDescription: z.string().optional(),
+      /** GPU whose row in the sidebar rent card shows a Reserve button instead of a rate. */
+      ctaReserve: z.enum(GPU_DETAIL_SLUGS).optional(),
     });
   },
 });

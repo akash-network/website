@@ -52,6 +52,10 @@ Query the chain and submit transactions for every Akash and Cosmos SDK module.
 
 Use the Sink commands in akt v1.1.1 for deposits, composite transfer queries, refunds, reporters, and governance proposals. See [relayer and reporter operation](/docs/node-operators/akash-migrate) for the services that process transfers.
 
+### [Hold](/docs/developers/akt/hold)
+
+Freeze a wallet, query held staking payouts, and propose changes to the messages frozen wallets may use.
+
 ### [Network Monitor](/docs/developers/akt/monitor)
 
 Watch consensus, provider fleet health, and Oracle/BME state in real time with `akt monitor`.

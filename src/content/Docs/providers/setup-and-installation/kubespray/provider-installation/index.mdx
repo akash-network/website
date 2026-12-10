@@ -7,7 +7,7 @@ linkTitle: "Provider installation (install)"
 description: "Install akash-gateway, operators, and the Akash provider after completing prep"
 ---
 
-**Part 2** — run this after you finish [**Provider installation (preparation)**](/docs/providers/setup-and-installation/kubespray/provider-installation-prep) (keys, `provider.yaml`, DNS, NGF, and Let’s Encrypt).
+**Part 2** — run this after you finish [**Provider installation (preparation)**](/docs/providers/setup-and-installation/kubespray/provider-installation-prep) (keys, `provider.yaml`, DNS, Envoy Gateway, and Let’s Encrypt).
 
 **Time:** 15–30 minutes (plus image pulls)
 
@@ -17,12 +17,14 @@ description: "Install akash-gateway, operators, and the Akash provider after com
 
 The [akash-gateway](https://github.com/akash-network/helm-charts/tree/main/charts/akash-gateway) chart creates the `Gateway` resource, TCPRoutes, and HTTPS listeners. Install it with your **complete** [`provider.yaml` from prep, STEP 6](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#provider-yaml-full) (Helm only uses the values this chart needs, including **`domain`**).
 
+The chart uses Envoy Gateway from [prep, STEP 8](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#step-8---install-gateway-api-and-envoy-gateway): it creates the `envoy` GatewayClass, and Envoy starts as a DaemonSet on every node, bound to host ports 80, 443, 8443 and 8444.
+
 ```bash
 cd /root/provider
 helm upgrade --install akash-gateway akash/akash-gateway \
   --namespace akash-gateway \
   --create-namespace \
-  --version 1.2.1 \
+  --version 1.3.0 \
   --values provider.yaml
 ```
 
@@ -32,10 +34,11 @@ If you are not using a file yet, you can use `--set "domain=yourdomain.com"` onc
 
 ```bash
 kubectl -n akash-gateway get gateway akash-gateway
+kubectl -n akash-gateway get daemonset akash-gateway
 kubectl -n akash-services get tcproutes
 ```
 
-`PROGRAMMED` should become `True` and TCP route names for the provider should appear. For end-to-end HTTPS, see the [End-to-end HTTPS test](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#end-to-end-https-test-after-helm-install-akash-gateway) in prep (STEP 9) to confirm Let's Encrypt on the wire.
+`PROGRAMMED` should become `True`, the `akash-gateway` DaemonSet should have a Ready pod on every node, and TCP route names for the provider should appear. For end-to-end HTTPS, see the [End-to-end HTTPS test](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#end-to-end-https-test-after-helm-install-akash-gateway) in prep (STEP 9) to confirm Let's Encrypt on the wire.
 
 ---
 
@@ -46,7 +49,7 @@ kubectl -n akash-services get tcproutes
 ```bash
 helm upgrade --install akash-hostname-operator akash/akash-hostname-operator \
   --namespace akash-services \
-  --version 19.0.2
+  --version 20.0.0
 ```
 
 ### Install Inventory Operator
@@ -56,7 +59,7 @@ helm upgrade --install akash-hostname-operator akash/akash-hostname-operator \
 ```bash
 helm upgrade --install inventory-operator akash/akash-inventory-operator \
   --namespace akash-services \
-  --version 19.0.2 \
+  --version 20.0.0 \
   --set inventoryConfig.cluster_storage[0]=default \
   --set inventoryConfig.cluster_storage[1]=ram
 ```
@@ -66,7 +69,7 @@ helm upgrade --install inventory-operator akash/akash-inventory-operator \
 ```bash
 helm upgrade --install inventory-operator akash/akash-inventory-operator \
   --namespace akash-services \
-  --version 19.0.2 \
+  --version 20.0.0 \
   --set inventoryConfig.cluster_storage[0]=default \
   --set inventoryConfig.cluster_storage[1]=beta3 \
   --set inventoryConfig.cluster_storage[2]=ram
@@ -82,7 +85,7 @@ helm upgrade --install inventory-operator akash/akash-inventory-operator \
 ### Apply Provider CRDs
 
 ```bash
-kubectl apply -f https://raw.githubusercontent.com/akash-network/provider/v0.16.2/pkg/apis/akash.network/crd.yaml
+kubectl apply -f https://raw.githubusercontent.com/akash-network/provider/v0.17.0/pkg/apis/akash.network/crd.yaml
 ```
 
 ---
@@ -94,7 +97,7 @@ cd /root/provider
 
 helm upgrade --install akash-provider akash/provider \
   --namespace akash-services \
-  --version 19.0.2 \
+  --version 20.0.0 \
   --values provider.yaml \
   --set bidpricescript="$(cat price_script.sh | openssl base64 -A)"
 ```
@@ -124,7 +127,7 @@ All pods should show `Running` status and `1/1` ready.
 
 ## STEP 4 - Verify Gateway and Ingress
 
-Traffic for the provider is handled by the Gateway API stack from [prep, STEP 8 (NGF)](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#step-8---install-gateway-api-and-nginx-gateway-fabric) and from [STEP 1 – `akash-gateway`](#step-1---install-akash-gateway) in this guide. No separate ingress controller is required.
+Traffic for the provider is handled by the Gateway API stack from [prep, STEP 8 (Envoy Gateway)](/docs/providers/setup-and-installation/kubespray/provider-installation-prep#step-8---install-gateway-api-and-envoy-gateway) and from [STEP 1 – `akash-gateway`](#step-1---install-akash-gateway) in this guide. No separate ingress controller is required.
 
 After the provider is running, verify the Gateway and TCPRoutes:
 
@@ -308,7 +311,7 @@ cd /root/provider
 
 helm upgrade akash-provider akash/provider \
   -n akash-services \
-  --version 19.0.2 \
+  --version 20.0.0 \
   -f provider.yaml \
   --set bidpricescript="$(cat price_script.sh | openssl base64 -A)"
 ```

@@ -3,12 +3,12 @@ aep: 73
 title: "Console - New Product Announcement feature"
 description: "A way to inform customers and users about what's new in Akash"
 author: Anil Murty (@anilmurty)
-status: Draft
+status: Final
 type: Standard
 category: Interface
 created: 2025-07-31
 updated: 2025-07-31
-estimated-completion: 2026-05-31
+completed: 2026-10-27
 roadmap: minor
 ---
 

@@ -28,12 +28,14 @@ const akashmlHref = bidCtaHref(
   postId,
   "sidebar",
 );
+// "Request access" and "Reserve" links in a GPU row.
+const rowLinkClass =
+  "font-sans text-sm font-medium underline decoration-zinc-300 underline-offset-4 hover:decoration-current dark:decoration-white/30";
 const rowFormat = (gpu: BidCta["gpus"][number]) => ({
   unit: "/hr",
   unitClass: "text-muted-foreground",
   requestHref: gpu.requestHref,
-  linkClass:
-    "font-sans text-sm font-medium underline decoration-zinc-300 underline-offset-4 hover:decoration-current dark:decoration-white/30",
+  linkClass: rowLinkClass,
 });
 const linkFormat = {
   unit: "/hr",
@@ -72,11 +74,23 @@ const textLink =
                   {gpu.memory}
                 </span>
               </span>
-              <span
-                class="shrink-0 font-jetBrainsMono text-sm tabular-nums text-foreground"
-                {...priceAttrs([gpu], rowFormat(gpu))}
-                set:html={snapshotPriceHtml([gpu], rowFormat(gpu))}
-              />
+              {gpu.reserveHref ? (
+                <a
+                  href={gpu.reserveHref}
+                  data-bid-cta="reserve"
+                  data-bid-cta-placement="sidebar"
+                  class={cn("shrink-0", rowLinkClass)}
+                >
+                  Reserve
+                  <span class="sr-only">{gpu.name} capacity</span>
+                </a>
+              ) : (
+                <span
+                  class="shrink-0 font-jetBrainsMono text-sm tabular-nums text-foreground"
+                  {...priceAttrs([gpu], rowFormat(gpu))}
+                  set:html={snapshotPriceHtml([gpu], rowFormat(gpu))}
+                />
+              )}
             </li>
           ))}
         </ul>

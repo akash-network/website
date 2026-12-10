@@ -6,6 +6,8 @@ export const roadmapSchema = defineCollection({
   schema: z.object({
     aep: z.number().optional(),
     title: z.string().optional(),
+    // A blank `description:` is null in YAML, so any non-string becomes undefined and cannot stop the build.
+    description: z.string().optional().catch(undefined),
     author: z.string().optional(),
     status: z.string().optional(),
     type: z.string().optional(),

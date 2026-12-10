@@ -1,25 +1,25 @@
 ---
 title: "Qwen3.8-27B: Managed API vs Self-Hosting on GPU Cloud (2026)"
 pubDate: 2026-08-15
-lastUpdated: 2026-11-03
+lastUpdated: 2026-12-08
 author: "Sandeep Narahari, Contributor"
-description: "Qwen3.8-27B managed API costs pennies at low volume, but a single H100 (~$2.04/GPU-hr) beats per-token pricing once you clear roughly 460M output tokens a month."
+description: "Qwen3.8-27B managed API costs pennies at low volume, but a single H100 (~$2.55/GPU-hr) beats per-token pricing once you clear roughly 575M output tokens a month."
 tags: ["Comparisons"]
 bannerImage: ./banner.webp
 draft: false
 faqAccordion: true
 ---
 
-*Last updated: November 2026*
+*Last updated: December 2026*
 
-Use a managed API for Qwen3.8-27B when volume is low or bursty — you pay only per token and ship the same day. Self-host on a rented [H100](/pricing/gpus/h100/) (starting around \$2.04/GPU-hr, roughly \$1,469/month for an always-on card, on [Akash](/pricing/gpus/) as of November 3, 2026) once you generate steady volume above roughly 460 million output tokens per month, the point where the fixed GPU cost undercuts per-token billing.
+Use a managed API for Qwen3.8-27B when volume is low or bursty — you pay only per token and ship the same day. Self-host on a rented [H100](/pricing/gpus/h100/) (starting around \$2.55/GPU-hr, roughly \$1,836/month for an always-on card, on [Akash](/pricing/gpus/) as of December 8, 2026) once you generate steady volume above roughly 575 million output tokens per month, the point where the fixed GPU cost undercuts per-token billing.
 
 Qwen3.8-27B went open-weight under Apache 2.0 on August 13-14, 2026, which is what makes this choice possible: rent access through someone else's API, or run the weights yourself on one GPU. The two paths have opposite cost curves, so the right call depends on your token volume, your data-control needs, and how much operational work you want to own.
 
 **TL;DR**
 
 - **Managed API** = pay per token, zero ops, instant. Qwen3.8-27B is listed on [OpenRouter](https://openrouter.ai/provider/akashml) at \$0.45 per 1M input tokens and \$3.20 per 1M output tokens (262K context), as of August 14, 2026. Qwen's own hosted version is "coming soon."
-- **Self-host** = fixed hourly cost, full control, data stays in your environment. One GPU runs the FP8 build in ~28GB. On the GPU marketplace [Akash](/pricing/gpus/), checked November 3, 2026, H100 80GB starts at \$2.04/GPU-hr and [A100](/pricing/gpus/a100/) 80GB starts at \$1.07/GPU-hr.
+- **Self-host** = fixed hourly cost, full control, data stays in your environment. One GPU runs the FP8 build in ~28GB. On the GPU marketplace [Akash](/pricing/gpus/), checked December 8, 2026, H100 80GB starts at \$2.55/GPU-hr and [A100](/pricing/gpus/a100/) 80GB starts at \$1.07/GPU-hr.
 - **Break-even** lands around 460M output tokens/month against a single always-on H100, or roughly 240M tokens/month against a cheaper A100 (same FP8 footprint fits both). Below it, the managed API is cheaper and simpler; above it, the rented GPU wins as marginal cost per token approaches zero.
 - **Official benchmarks** put Qwen3.8-27B at 61.7 on SWE-bench Pro and 90.3 on LiveCodeBench v6, well above its predecessor — first-party numbers, independent verification pending.
 
@@ -102,34 +102,34 @@ The managed API wins on three things: you ship today, you run zero infrastructur
 
 Self-hosting Qwen3.8-27B means renting a GPU by the hour and serving the weights yourself, typically with [vLLM](/blog/running-vllm-on-akash/) (the [official Qwen3.8-27B recipe](https://recipes.vllm.ai/Qwen/Qwen3.8-27B) covers the launch flags) or [SGLang](https://github.com/sgl-project/sglang) behind an OpenAI-compatible endpoint. The FP8 build's ~28GB footprint means a single 80GB card is enough. For a broader look at how 80GB-and-up cards stack up on memory and price, see our [B300 vs B200 vs H200 self-hosting comparison](/bits/nvidia-b300-vs-b200-vs-h200-best-gpu-for-self-hosting-ai/).
 
-GPU cloud pricing sets your fixed monthly cost, and it varies a lot by provider. On [Akash](/pricing/gpus/), a GPU marketplace priced by reverse auction, live starting rates as of November 3, 2026:
+GPU cloud pricing sets your fixed monthly cost, and it varies a lot by provider. On [Akash](/pricing/gpus/), a GPU marketplace priced by reverse auction, live starting rates as of December 8, 2026:
 
 | GPU | VRAM | Starting rate ($/hr) | 720-hr month ($) |
 |---|---|---|---|
-| H100 (SXM5) | 80 GB | \$2.04 | ~\$1,469 |
+| H100 (SXM5) | 80 GB | \$2.55 | ~\$1,836 |
 | A100 (SXM4) | 80 GB | \$1.07 | ~\$770 |
 
-Source: [Akash live GPU pricing](/pricing/gpus/), checked November 3, 2026. Rates move with the auction — check current numbers before deploying. Takeaway: an always-on H100 to serve Qwen3.8-27B in FP8 runs about \$1,469/month, and that number does not move whether you serve one token or a billion. The A100 holds the same FP8 build for about \$700 less per month, since 28GB comfortably fits either 80GB card.
+Source: [Akash live GPU pricing](/pricing/gpus/), checked December 8, 2026. Rates move with the auction — check current numbers before deploying. Takeaway: an always-on H100 to serve Qwen3.8-27B in FP8 runs about \$1,836/month, and that number does not move whether you serve one token or a billion. The A100 holds the same FP8 build for about \$1,070 less per month, since 28GB comfortably fits either 80GB card.
 
 Self-hosting wins on control: data never leaves your environment, there are no per-request rate limits, and marginal cost per token approaches zero once the GPU is paid for. The tradeoff is you own the operational work, unless you use a managed layer on top. For a walkthrough of self-hosting a similar open MoE model end to end, see our [Kimi K3 vs GLM-5.2 vs DeepSeek V4 Flash self-host guide](/bits/kimi-k3-vs-glm-5-2-vs-deepseek-v4-flash-0731-self-host-guide/).
 
 ## At what token volume does self-hosting Qwen3.8-27B beat a managed API?
 
-Self-hosting Qwen3.8-27B becomes cheaper than the managed API at roughly 460 million output tokens per month against an H100, or roughly 240 million against an A100, assuming you keep the GPU reasonably busy. The math: compare a fixed GPU bill against a per-token bill.
+Self-hosting Qwen3.8-27B becomes cheaper than the managed API at roughly 575 million output tokens per month against an H100, or roughly 240 million against an A100, assuming you keep the GPU reasonably busy. The math: compare a fixed GPU bill against a per-token bill.
 
-One always-on H100 at \$2.04/hr runs ~\$1,469/month. To spend that same \$1,469 on the managed API at \$3.20 per 1M output tokens (the live OpenRouter rate), you'd generate about 459 million output tokens. An A100 at \$1.07/hr runs ~\$770/month, crossing over at about 241 million output tokens.
+One always-on H100 at \$2.55/hr runs ~\$1,836/month. To spend that same \$1,836 on the managed API at \$3.20 per 1M output tokens (the live OpenRouter rate), you'd generate about 574 million output tokens. An A100 at \$1.07/hr runs ~\$770/month, crossing over at about 241 million output tokens.
 
 | Monthly volume (output tokens) | Managed API cost (@ \$3.20/1M) | Self-host cost (1x H100, 24/7) | Cheaper |
 |---|---|---|---|
-| 10M | ~\$32 | ~\$1,469 | Managed API |
-| 100M | ~\$320 | ~\$1,469 | Managed API |
-| 459M | ~\$1,469 | ~\$1,469 | Break-even (H100) |
-| 1B | ~\$3,200 | ~\$1,469 | Self-host |
-| 5B | ~\$16,000 | ~\$1,469 | Self-host |
+| 10M | ~\$32 | ~\$1,836 | Managed API |
+| 100M | ~\$320 | ~\$1,836 | Managed API |
+| 574M | ~\$1,836 | ~\$1,836 | Break-even (H100) |
+| 1B | ~\$3,200 | ~\$1,836 | Self-host |
+| 5B | ~\$16,000 | ~\$1,836 | Self-host |
 
 Takeaway: below a few hundred million tokens a month, the managed API is cheaper and simpler; above the crossover, an always-on GPU wins by a widening margin. These figures use the live output rate and a fully-utilized GPU, so treat the exact crossover as an estimate and plug in your own measured throughput and blend.
 
-One practical check: can a single H100 actually produce 459M tokens in a month? That's about 177 tokens/second sustained, which a 27B FP8 model reaches comfortably with continuous batching across concurrent requests. Real aggregate throughput depends on batch size, context length, and quantization, so measure it on your own workload before committing to the estimate.
+One practical check: can a single H100 actually produce 574M tokens in a month? That's about 221 tokens/second sustained, which a 27B FP8 model reaches comfortably with continuous batching across concurrent requests. Real aggregate throughput depends on batch size, context length, and quantization, so measure it on your own workload before committing to the estimate.
 
 ## Managed API vs self-host: which should you pick for Qwen3.8-27B?
 
@@ -154,7 +154,7 @@ That's not a reason to avoid the model — it's a reason to evaluate Qwen3.8-27B
 
 ## FAQ
 
-**Is it cheaper to self-host Qwen3.8-27B or use a managed API?** At low or bursty volume, a managed API is cheaper because you only pay per token. Self-hosting on a rented H100 (about \$1,469/month running full-time on Akash as of August 2026) becomes cheaper once you generate steady volume above the break-even, which lands near 460 million output tokens per month depending on your token blend.
+**Is it cheaper to self-host Qwen3.8-27B or use a managed API?** At low or bursty volume, a managed API is cheaper because you only pay per token. Self-hosting on a rented H100 (about \$1,836/month running full-time on Akash as of December 2026) becomes cheaper once you generate steady volume above the break-even, which lands near 575 million output tokens per month depending on your token blend.
 
 **What GPU do I need to run Qwen3.8-27B?** Qwen3.8-27B fits on a single GPU. It needs roughly 28GB of VRAM in FP8 and ~56GB in BF16, before KV cache, so one H100 80GB or A100 80GB is comfortable. A 4-bit build fits in about 14-16GB, enough for a 24GB card, but with tighter context and some quality tradeoff.
 
@@ -164,8 +164,8 @@ That's not a reason to avoid the model — it's a reason to evaluate Qwen3.8-27B
 
 **What is the context length of Qwen3.8-27B?** Qwen3.8-27B supports 262,144 tokens of context natively, extensible to 1M tokens. The hosted Qwen Cloud version is expected to default to 1M context. When self-hosting, long context increases KV-cache memory, so budget VRAM beyond the model weights if you plan to use the full window.
 
-**Can I run Qwen3.8-27B on Akash?** Yes. Rent a single H100 or A100 80GB through [Akash Console](https://console.akash.network/) (from ~\$1.07/hr as of November 3, 2026) and serve the weights yourself with vLLM, or reach the model through a managed OpenAI-compatible endpoint on [OpenRouter](https://openrouter.ai/provider/akashml) at \$0.45/M input and \$3.20/M output.
+**Can I run Qwen3.8-27B on Akash?** Yes. Rent a single H100 or A100 80GB through [Akash Console](https://console.akash.network/) (from ~\$1.07/hr as of December 8, 2026) and serve the weights yourself with vLLM, or reach the model through a managed OpenAI-compatible endpoint on [OpenRouter](https://openrouter.ai/provider/akashml) at \$0.45/M input and \$3.20/M output.
 
 **What are the benchmark scores for Qwen3.8-27B?** Qwen's own published benchmarks put Qwen3.8-27B at 61.7 on SWE-bench Pro, 90.3 on LiveCodeBench v6, 89.2 on GPQA Diamond, and 84.3 on OSWorld-Verified, well above predecessor Qwen3.6-27B on most tasks. These are first-party results; independent third-party evaluations hadn't been published at the time of writing, so confirm them on your own workload.
 
-**What is the monthly cloud rental cost of an H100 versus an A100 in 2026?** On [Akash](/pricing/gpus/), running one GPU 24/7 for 720 hours costs about \$1,469 a month for an H100 at its \$2.04 starting rate and about \$770 for an A100 80GB at \$1.07, as of November 3, 2026. At the weighted-average bids of \$2.73 and \$1.67, the same month comes to about \$1,966 and \$1,202. Either card holds Qwen3.8-27B in FP8, so the A100 is the cheaper always-on option.
+**What is the monthly cloud rental cost of an H100 versus an A100 in 2026?** On [Akash](/pricing/gpus/), running one GPU 24/7 for 720 hours costs about \$1,836 a month for an H100 at its \$2.55 starting rate and about \$770 for an A100 80GB at \$1.07, as of December 8, 2026. At the weighted-average bids of \$2.73 and \$1.67, the same month comes to about \$1,966 and \$1,202. Either card holds Qwen3.8-27B in FP8, so the A100 is the cheaper always-on option.
