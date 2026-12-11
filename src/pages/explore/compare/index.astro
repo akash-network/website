@@ -1,118 +1,916 @@
 ---
 import Layout from "@/layouts/layout.astro";
-import TopMargin from "@/components/ui/top-margin.astro";
+import { renderInline, stripInline } from "@/lib/gpu-detail-pages";
+import { isoDate } from "@/lib/gpu-detail-pages/shared";
+import { buttonClass } from "@/components/pricing-page/shared/ui";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 
-const comparisons = [
+const SITE = "https://akash.network";
+const url = `${SITE}/explore/compare/`;
+const CONSOLE_URL = "https://console.akash.network/";
+const SALES_URL = "/gpus-on-demand";
+const PRICING_URL = "/pricing/gpus/";
+const ENTERPRISE_URL = "/use-cases/enterprise/";
+const CASE_STUDIES_URL = "/case-studies/";
+const CONSOLE_DOCS_URL = "/docs/developers/deployment/akash-console/";
+
+const title = "GPU as a Service Providers & Cloud GPU Comparison | Akash";
+const description =
+  "GPU as a service (GPUaaS) companies compared side by side: a cloud GPU providers comparison, and how to choose a GPU cloud provider for your workload.";
+const updated = new Date();
+
+// Comparison pages that exist in this folder. Table rows for competitors
+// without a page, and their cards, show only once that page ships, so the hub
+// never links to a 404.
+const livePages = new Set(
+  Object.keys(import.meta.glob("./*.astro")).map((path) =>
+    path.replace(/^\.\//, "").replace(/\.astro$/, ""),
+  ),
+);
+const comparePath = (slug: string) =>
+  livePages.has(slug) ? `/explore/compare/${slug}/` : undefined;
+
+// Logos from /images/trusted-by, sized like the enterprise page. Astria has no
+// logo file in the repo yet, so it shows as a text wordmark.
+const trustedBy: { title: string; image?: string; height?: number }[] = [
+  { title: "Razer", image: "/images/trusted-by/razer.svg", height: 16 },
+  { title: "Venice", image: "/images/trusted-by/venice.svg", height: 30 },
+  { title: "Astria" },
   {
-    title: "Akash vs AWS",
-    description:
-      "Your cloud should compete for your business. AWS sets the price — on Akash, providers bid for yours. Zero egress, no capacity reservations, no quota requests.",
-    href: "/explore/compare/akash-vs-aws",
-    image: "/compare/compare-vs-aws.webp",
+    title: "Prime Intellect",
+    image: "/images/trusted-by/primeintellect.svg",
+    height: 26,
+  },
+];
+
+const assurances = ["No egress fees", "Pay by card in USD"];
+
+type Row = {
+  name: string;
+  slug?: string;
+  access: string;
+  operator: string;
+  enterprise: string;
+  lockIn: string;
+  // Provider's own site, linked from its name in the table.
+  source?: string;
+};
+
+// Checked against each provider's own docs on December 10, 2026. Inline
+// `[label](href)` in a cell renders via `renderInline` and links the source.
+const gpuProviders: Row[] = [
+  {
+    name: "Akash",
+    access:
+      "[Self-serve form in Console](/blog/introducing-developer-specific-workflows-in-akash-console/), [no quota](/use-cases/ai-inference-and-training/) or approval; live GPU availability shows as you configure, [from one GPU to full 8-GPU nodes](/docs/learn/core-concepts/gpu-deployments/)",
+    operator:
+      "[Verified Enterprise data centers](/docs/learn/core-concepts/providers-leases/#audited-providers) with redundant power and networking, or specialized GPU operators. [Every bid names the provider, region and uptime](/docs/learn/core-concepts/providers-leases/), and you choose",
+    enterprise:
+      "[Reserved bare-metal clusters](/use-cases/enterprise/) with NVLink, [InfiniBand and an SLA](/use-cases/enterprise/); [SOC 2 compliant providers](/use-cases/enterprise/) for enterprise; [confidential computing on CPU and GPU, with attestation](/docs/learn/core-concepts/confidential-compute/) (early access)",
+    lockIn:
+      "Any Docker image; the same configuration runs on any provider; [no egress fees](/pricing/gpus/); close any time",
   },
   {
-    title: "Akash vs RunPod",
-    description:
-      "They're a broker. We're a marketplace. Bid directly on global supply instead of renting from the middle — every bid names the provider, the price, and the hardware.",
-    href: "/explore/compare/akash-vs-runpod",
+    name: "RunPod",
+    source: "https://www.runpod.io/",
+    slug: "akash-vs-runpod",
+    access:
+      "[Self-serve per-GPU Pods](https://docs.runpod.io/pods/manage-pods#deploy-a-pod); [self-serve Instant Clusters up to 64 GPUs](https://docs.runpod.io/instant-clusters#supported-hardware)",
+    operator:
+      "Pods run in [Secure Cloud (T3/T4 data centers) or Community Cloud](https://docs.runpod.io/pods/overview#pod-types)",
+    enterprise:
+      "[Serverless endpoints](https://docs.runpod.io/serverless/overview); [no confidential computing in RunPod's security docs](https://docs.runpod.io/references/security-and-compliance)",
+    lockIn:
+      "Docker images; [no Docker Compose or Docker daemon of your own](https://docs.runpod.io/pods/overview#limitations); [no egress fees](https://docs.runpod.io/pods/overview#pricing)",
+  },
+  {
+    name: "Vast.ai",
+    source: "https://vast.ai/",
+    slug: "akash-vs-vast-ai",
+    access:
+      "Self-serve host listings; [interruptible tier is paused when outbid](https://docs.vast.ai/guides/instances/choosing/instance-types#interruptible-instances)",
+    operator:
+      "Independent hosts; [Secure Cloud tier](https://docs.vast.ai/guides/reference/faq/general#what-is-the-secure-cloud-filter) for certified data centers",
+    enterprise:
+      "[Custom clusters through sales](https://vast.ai/products/clusters); [no published uptime SLA or service credits](https://vast.ai/terms)",
+    lockIn:
+      "[Bandwidth billed per byte at host-set rates](https://docs.vast.ai/guides/pricing#rental-models-at-a-glance); [volumes tied to one machine](https://docs.vast.ai/guides/instances/storage/volumes#can-i-use-my-volume-on-a-different-machine)",
+  },
+  {
+    name: "Lambda",
+    source: "https://lambda.com/",
+    slug: "akash-vs-lambda-labs",
+    access:
+      "Self-serve, first-come; new accounts start with an [instance limit](https://docs.lambda.com/public-cloud/on-demand/creating-managing-instances/#launching-instances)",
+    operator:
+      "Lambda, in [15 Lambda regions](https://docs.lambda.com/public-cloud/on-demand/#regions)",
+    enterprise:
+      "[1-Click Clusters on InfiniBand](https://lambda.com/1-click-clusters), from 2 weeks to over a year; [ISO 27001, SOC 2 Type II](https://lambda.com/trust)",
+    lockIn:
+      "[A VM with Lambda Stack](https://docs.lambda.com/public-cloud/on-demand/); [no egress fees](https://docs.lambda.com/public-cloud/billing/)",
+  },
+  {
+    name: "CoreWeave",
+    source: "https://www.coreweave.com/",
+    slug: "akash-vs-coreweave",
+    access:
+      "Account approved by CoreWeave Sales; most GPUs sold as 8-GPU nodes",
+    operator: "CoreWeave, in its own availability zones",
+    enterprise:
+      "InfiniBand at 100k+ GPU scale; dedicated zones for select customers; managed Slurm",
+    lockIn: "Managed Kubernetes (CKS); free internet egress",
+  },
+  {
+    name: "Nebius",
+    source: "https://nebius.com/",
+    slug: "akash-vs-nebius",
+    access:
+      "Self-serve from 1 GPU; default quota of 8 GPUs per type per region; B200/B300 quota is 0 without a reservation",
+    operator:
+      "Nebius, in 10 public regions in Europe, the UK, the Middle East and the US",
+    enterprise: "InfiniBand clusters; managed Slurm (Soperator)",
+    lockIn: "VMs or managed Kubernetes; free network egress",
+  },
+  {
+    name: "Paperspace (DigitalOcean)",
+    source: "https://www.paperspace.com/",
+    slug: "akash-vs-paperspace",
+    access: "Notebook GPUs gated by plan; H100 and A100 machines in NY2 only",
+    operator: "DigitalOcean, in one New York data center for high-end GPUs",
+    enterprise: "Up to 8 GPUs per machine",
+    lockIn:
+      "Legacy Gradient and Core APIs shut down in July 2024; Machines include free unlimited bandwidth",
+  },
+  {
+    name: "AWS",
+    source: "https://aws.amazon.com/",
+    slug: "akash-vs-aws",
+    access:
+      "GPU (P-instance) [quota starts at 0](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html#ec2-on-demand-instances-limits); request an increase first",
+    operator:
+      "AWS, in [39 regions](https://aws.amazon.com/about-aws/global-infrastructure/)",
+    enterprise:
+      "[EC2 SLA](https://aws.amazon.com/compute/sla/); [SOC, FedRAMP and HIPAA programs](https://aws.amazon.com/compliance/programs/); [Nitro Enclaves](https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave-concepts.html#term-enclave) (isolate vCPUs and memory only)",
+    lockIn:
+      "[Egress billed per GB after 100 GB a month](https://aws.amazon.com/ec2/pricing/on-demand/); [Savings Plans discounts need 1- or 3-year terms](https://aws.amazon.com/savingsplans/compute-pricing/)",
+  },
+];
+
+const appPlatforms: Row[] = [
+  {
+    name: "Akash",
+    access:
+      "Add a GPU service next to your web service in the same deployment, on demand; or call open models through [AkashML's OpenAI-compatible API](https://akashml.com/)",
+    operator:
+      "[Verified Enterprise data centers](/docs/learn/core-concepts/providers-leases/#audited-providers) or specialized GPU operators; you choose from the bids",
+    enterprise:
+      "Reserved clusters with an SLA; [SOC 2 compliant providers](/use-cases/enterprise/) for enterprise; [confidential computing on CPU and GPU, with attestation](/docs/learn/core-concepts/confidential-compute/) (early access)",
+    lockIn:
+      "Any Docker image, including your own database; set replicas per service; [no egress fees](/pricing/gpus/)",
+  },
+  {
+    name: "Render",
+    source: "https://render.com/",
+    slug: "akash-vs-render",
+    access:
+      "[No GPU compute plans](https://render.com/articles/building-ai-apps-in-highly-regulated-environments)",
+    operator:
+      "Render, in [5 regions](https://render.com/docs/regions) (Oregon, Ohio, Virginia, Frankfurt, Singapore)",
+    enterprise:
+      "[SOC 2 Type II, ISO 27001](https://render.com/security); [HIPAA-enabled workspaces on Scale and up; contractual SLAs on Enterprise](https://render.com/pricing)",
+    lockIn:
+      "[Fixed instance sizes for services; outbound bandwidth billed per GB past the plan allowance](https://render.com/pricing)",
+  },
+  {
+    name: "Railway",
+    source: "https://railway.com/",
+    slug: "akash-vs-railway",
+    access:
+      "[No GPU instances](https://railway.com/guides/ai-api-hosted-inference); Railway's docs send GPU work to an external provider",
+    operator:
+      "Railway, on [hardware it owns](https://docs.railway.com/enterprise/security), in [4 regions](https://docs.railway.com/deployments/regions)",
+    enterprise:
+      "[Managed Postgres, MySQL, Redis and MongoDB](https://docs.railway.com/databases) with high-availability options",
+    lockIn:
+      "[Egress billed per GB](https://railway.com/pricing); [railway.json and railway.toml deprecated](https://docs.railway.com/config-as-code/reference) for .railway/railway.ts",
+  },
+  {
+    name: "Fly.io",
+    source: "https://fly.io/",
+    slug: "akash-vs-fly-io",
+    access:
+      "[GPUs deprecated](https://fly.io/blog/what-are-these-gpus-really/); [no GPU Machines on its pricing page](https://docs.fly.io/about/pricing)",
+    operator:
+      "Fly.io, on its own servers, in many regions [behind Anycast](https://docs.fly.io/reference/regions)",
+    enterprise:
+      "[Managed Postgres](https://docs.fly.io/postgres) with backups and high availability",
+    lockIn:
+      "[Outbound data billed per GB](https://docs.fly.io/about/pricing), higher outside North America and Europe",
+  },
+  {
+    name: "Heroku",
+    source: "https://www.heroku.com/",
+    slug: "akash-vs-heroku",
+    access:
+      "[No GPU dynos](https://devcenter.heroku.com/articles/dyno-sizes); hosted models only, through [Managed Inference](https://devcenter.heroku.com/articles/heroku-inference)",
+    operator: "Heroku, [a Salesforce company](https://www.heroku.com/about/)",
+    enterprise:
+      "Private and Shield dynos in [Private Spaces](https://devcenter.heroku.com/articles/private-spaces) for Teams and Enterprise; [new Enterprise contracts only in limited cases](https://www.heroku.com/blog/an-update-on-heroku/) (since Feb 2026)",
+    lockIn:
+      "Dyno sizes in fixed steps; [2 TB per app per month](https://devcenter.heroku.com/articles/limits#network) soft bandwidth limit; [Eco dynos sleep](https://devcenter.heroku.com/articles/eco-dyno-hours#dyno-sleeping)",
+  },
+];
+
+// Akash's own row always shows; a competitor row shows once its page is live.
+const visibleRows = (rows: Row[]) =>
+  rows
+    .map((row) => ({ ...row, href: row.slug && comparePath(row.slug) }))
+    .filter((row) => !row.slug || row.href);
+
+const tables = [
+  {
+    id: "gpu-providers",
+    firstColumn: "Provider",
+    rows: visibleRows(gpuProviders),
+  },
+  {
+    id: "app-platforms",
+    firstColumn: "Platform",
+    caption:
+      "App platforms compared: for teams whose app runs on a PaaS and now needs GPUs.",
+    rows: visibleRows(appPlatforms),
+  },
+];
+
+const columns = [
+  { key: "access", label: "Getting GPUs" },
+  { key: "operator", label: "Who runs it, and where" },
+  { key: "enterprise", label: "Enterprise and security" },
+  { key: "lockIn", label: "Lock-in and hidden costs" },
+] as const;
+
+const cards = [
+  {
+    title: "RunPod alternatives",
+    versus: "Akash vs RunPod",
+    competitor: "runpod",
+    hook: "A marketplace, not a rate card.",
+    fact: "Every bid names the provider, region, 7-day uptime and price before you deploy.",
+    slug: "akash-vs-runpod",
     image: "/compare/compare-vs-runpod.webp",
   },
   {
-    title: "Akash vs Vast.ai",
-    description:
-      "Two open markets for GPUs. One of them can't take your machine back mid-run. Akash bids once at placement, then the lease is yours until you close it.",
-    href: "/explore/compare/akash-vs-vast-ai",
+    title: "Vast.ai alternatives",
+    versus: "Akash vs Vast.ai",
+    competitor: "vast-ai",
+    hook: "Two open GPU markets. One without a bidding war mid-run.",
+    fact: "Once you accept a bid, nobody can outbid your running lease.",
+    slug: "akash-vs-vast-ai",
     image: "/compare/compare-vs-vast-ai.webp",
   },
   {
-    title: "Akash vs Lambda Labs",
-    description:
-      "When they're sold out, the marketplace is just getting started. Open GPU supply from independent providers — nothing signed, nothing reserved, nothing to wait for.",
-    href: "/explore/compare/akash-vs-lambda-labs",
+    title: "Lambda Labs alternatives",
+    versus: "Akash vs Lambda",
+    competitor: "lambda",
+    hook: "When they're sold out, the marketplace is just getting started.",
+    fact: "Open GPU supply from providers worldwide, including enterprise data centers: deploy on demand, or reserve a cluster when you need one.",
+    slug: "akash-vs-lambda-labs",
     image: "/compare/compare-vs-lambda.webp",
   },
   {
-    title: "Akash vs Fly.io",
-    description:
-      "Fly is retiring its GPUs. Your app can stay where it is. Your model needs somewhere to go — an open market that nobody can deprecate out from under you.",
-    href: "/explore/compare/akash-vs-fly-io",
-    image: "/compare/compare-vs-fly-io.webp",
+    title: "CoreWeave competitors and alternatives",
+    versus: "Akash vs CoreWeave",
+    competitor: "coreweave",
+    hook: "Deploy from one GPU today.",
+    fact: "No sales approval, no 8-GPU node minimum, pay by card in USD.",
+    slug: "akash-vs-coreweave",
   },
   {
-    title: "Akash vs Render",
-    description:
-      "Render runs your containers for you. Akash rents you the hardware to run them on — including the GPUs Render doesn't have. Market pricing on the resources you specify.",
-    href: "/explore/compare/akash-vs-render",
+    title: "Nebius competitors and alternatives",
+    versus: "Akash vs Nebius",
+    competitor: "nebius",
+    fact: "Choose the operator and the region from a market of providers, not one cloud's regions and quotas.",
+    slug: "akash-vs-nebius",
+  },
+  {
+    title: "Paperspace alternative",
+    versus: "Akash vs Paperspace",
+    competitor: "paperspace",
+    fact: "Notebooks, training and inference as containers, in the region you choose instead of one data center.",
+    slug: "akash-vs-paperspace",
+  },
+  {
+    title: "AWS alternatives for GPU workloads",
+    versus: "Akash vs AWS",
+    competitor: "aws",
+    hook: "Your cloud should compete for your business.",
+    fact: "Providers bid for your workload: no egress bill, no quota request, no capacity reservation.",
+    slug: "akash-vs-aws",
+    image: "/compare/compare-vs-aws.webp",
+  },
+  {
+    title: "Render alternatives",
+    versus: "Akash vs Render",
+    competitor: "render",
+    hook: "Including the GPUs Render doesn't have.",
+    fact: "The same Docker containers plus GPUs in one deployment, with no bandwidth fees.",
+    slug: "akash-vs-render",
     image: "/compare/compare-vs-render.webp",
   },
   {
-    title: "Akash vs Railway",
-    description:
-      "Railway says to pair it with something else when you need GPUs. This is that something else — an open market where providers bid, not another rate card.",
-    href: "/explore/compare/akash-vs-railway",
+    title: "Railway alternatives",
+    versus: "Akash vs Railway",
+    competitor: "railway",
+    hook: "The GPU half of your stack.",
+    fact: "Railway doesn't offer GPUs. Keep your app there and let Akash providers bid to run your model.",
+    slug: "akash-vs-railway",
     image: "/compare/compare-vs-railway.webp",
   },
   {
-    title: "Akash vs Heroku",
-    description:
-      "Heroku sells you a dyno tier. Akash sells you the hardware, at whatever the market clears at — GPUs included. Standard Docker images, no buildpacks, no forced sleep.",
-    href: "/explore/compare/akash-vs-heroku",
+    title: "Fly.io alternatives",
+    versus: "Akash vs Fly.io",
+    competitor: "fly-io",
+    hook: "Your app can stay where it is. Your model needs somewhere to go.",
+    fact: "Fly has deprecated its GPUs; on Akash, providers bid to run them.",
+    slug: "akash-vs-fly-io",
+    image: "/compare/compare-vs-fly-io.webp",
+  },
+  {
+    title: "Heroku alternatives",
+    versus: "Akash vs Heroku",
+    competitor: "heroku",
+    hook: "Hardware, not a dyno tier.",
+    fact: "Ask for the exact CPU, memory and GPU you need. Standard Docker images, no buildpacks, no forced sleep.",
+    slug: "akash-vs-heroku",
     image: "/compare/compare-vs-heroku.webp",
   },
+]
+  .map((card) => ({ ...card, href: comparePath(card.slug) }))
+  .filter((card) => card.href);
+
+// Names in the "Switching" box link to their comparison page once it is live.
+// Built as one string for `renderInline`, so no stray spaces before commas.
+const switchName = (name: string, slug: string) => {
+  const href = comparePath(slug);
+  return href ? `[${name}](${href})` : name;
+};
+const switchCopy = `Coming from ${switchName("RunPod", "akash-vs-runpod")}, ${switchName("AWS", "akash-vs-aws")}, ${switchName("Lambda", "akash-vs-lambda-labs")}, or an app platform like ${switchName("Render", "akash-vs-render")} or ${switchName("Heroku", "akash-vs-heroku")}? Open the matching comparison, or get a quote above.`;
+
+// Proof points in the CTA panel; each is stated in the table and repo docs.
+const switchProof = [
+  "No egress fees",
+  "Reserved clusters with an SLA",
+  "SOC 2 compliant providers",
 ];
+
+// Each is self-serve in the Console form, no SDL needed (checked in Console, Nov 30, 2026).
+const platformTiles = [
+  {
+    title: "Organizations, projects and budgets.",
+    text: "Team accounts with roles, [up to 10 projects](/docs/developers/deployment/akash-console/organizations-and-projects/) each, and a [monthly budget](/docs/developers/deployment/akash-console/organizations-and-projects/) per project with spend alerts.",
+  },
+  {
+    title: "[Console API](/docs/api-documentation/console-api/).",
+    text: "Create, update and close deployments over plain HTTP, with API keys limited to one team or one project.",
+  },
+  {
+    title: "InfiniBand for multi-node training.",
+    text: "Turn on GPU interconnect in Console and pick [InfiniBand or RoCE](/docs/learn/core-concepts/gpu-deployments/); only providers with that fabric bid, and the provider sets up NCCL for you. Multi-node Ray clusters are supported for training and fine-tuning.",
+  },
+  {
+    title: "Deploy from your AI coding agent.",
+    text: "Install the [Akash skill](/docs/developers/akt/agent-skill/) in Claude Code, Codex or OpenCode and deploy from a plain-language prompt; an [MCP server](/docs/developers/akt/mcp/) gives other assistants the same tools.",
+  },
+  {
+    title: "1-click templates.",
+    text: "Launch pre-configured environments for Llama 3, DeepSeek and Stable Diffusion, from configuration to a running container in minutes.",
+  },
+  {
+    title: "Hosted inference with AkashML.",
+    text: "Call Llama, DeepSeek, Qwen and other open models through an OpenAI-compatible API, priced per million tokens: change one base_url and your existing client code works.",
+  },
+];
+
+// Inline `[label](href)` renders via `renderInline`; the schema gets plain text.
+const faq = [
+  {
+    question: "What should a business look for in a GPU as a service provider?",
+    answer:
+      "Check four things: where your data runs (region and data-residency control), how providers are vetted (audits, data center standards, uptime you can see), how sensitive data is protected (confidential computing), and how large jobs are handled (InfiniBand, reserved capacity with an SLA). The [comparison table above](#gpu-providers) shows how each provider handles these.",
+  },
+  {
+    question: "Which companies offer GPU as a service?",
+    answer:
+      "Hyperscalers such as AWS, neoclouds such as CoreWeave, Lambda and Nebius, and GPU clouds and marketplaces such as Akash, RunPod, Vast.ai and Paperspace (now part of DigitalOcean). App platforms such as Render, Railway, Heroku and Fly.io don't offer GPUs for your own models.",
+  },
+  {
+    question: "How do I choose a GPU cloud provider?",
+    answer: `Start with the GPU and memory your model needs. Then decide how you'll get capacity: on demand for tests and bursts, or reserved for steady production. Last, compare the full GPU as a service pricing, not just the hourly rate: the billing unit, egress and storage charges, and any one- or three-year commitment. For Akash, see the [GPU pricing page](${PRICING_URL}).`,
+  },
+  {
+    question: "Which GPU as a service providers offer dedicated GPU clusters?",
+    answer: `Akash, CoreWeave, Lambda, Nebius and RunPod all offer GPU clusters, on different terms. On Akash, you can turn on InfiniBand in Console for a self-serve multi-node deployment, or [reserve a dedicated bare-metal cluster with an SLA](${ENTERPRISE_URL}). Lambda rents InfiniBand clusters from two weeks, and RunPod's self-serve clusters go up to 64 GPUs.`,
+  },
+  {
+    question: "Which GPU cloud providers offer confidential computing on GPUs?",
+    answer:
+      "Akash offers GPU confidential computing as a Console setting, in early access: your deployment runs in a hardware trusted execution environment, with attestation to prove it. Among the other providers compared here, AWS Nitro Enclaves isolate only vCPUs and memory, and RunPod's security docs list no confidential computing.",
+  },
+];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": url,
+      url,
+      name: title,
+      description,
+      dateModified: isoDate(updated),
+      breadcrumb: { "@id": `${url}#breadcrumb` },
+    },
+    {
+      // There is no /explore/ page to link, so the trail is Home › Compare.
+      "@type": "BreadcrumbList",
+      "@id": `${url}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "Compare", item: url },
+      ],
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${url}#comparisons`,
+      name: "Akash comparisons with GPU as a service companies",
+      itemListElement: cards.map((card, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: card.title,
+        url: `${SITE}${card.href}`,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${url}#faq`,
+      mainEntity: faq.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: stripInline(item.answer) },
+      })),
+    },
+  ],
+};
+
+const h2 = "text-2xl font-medium tracking-tight text-foreground md:text-3xl";
+const h3 = "text-lg font-medium text-foreground";
+const note = "text-sm leading-relaxed text-muted-foreground";
+const section = "flex scroll-mt-28 flex-col gap-6";
+const card =
+  "rounded-xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-white/[0.02]";
+const textLink =
+  "font-medium text-foreground underline decoration-zinc-300 underline-offset-4 hover:decoration-current dark:decoration-white/30";
 ---
 
 <Layout
-  title="Compare — Akash Network"
+  title={title}
+  description={description}
   image="/meta-images/compare/index.webp"
-  description="See how Akash stacks up against legacy cloud providers on price, portability, and performance."
 >
-  <TopMargin>
-    <div class="flex flex-col gap-16 pt-4 pb-28 md:gap-24">
-      <div class="space-y-4">
-        <h1 class="text-4xl font-semibold leading-tight tracking-tight md:tracking-tighter text-foreground md:text-5xl lg:text-6xl">
-          Compare
+  <Fragment slot="head">
+    <script
+      is:inline
+      id="compare-structured-data"
+      type="application/ld+json"
+      set:html={JSON.stringify(structuredData)}
+    />
+  </Fragment>
+
+  <div class="container flex flex-col gap-20 pb-28 pt-10 md:gap-28 md:pt-16">
+    <!-- HERO -->
+    <section class="flex flex-col gap-8">
+      <nav aria-label="Breadcrumb">
+        <ol class="flex items-center gap-2 text-sm text-muted-foreground">
+          <li>Explore</li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-foreground">Compare</li>
+        </ol>
+      </nav>
+      <div class="flex max-w-3xl flex-col gap-5">
+        <h1
+          class="text-4xl font-semibold leading-tight tracking-tight text-foreground md:text-5xl md:tracking-tighter lg:text-6xl"
+        >
+          GPU as a Service Providers
         </h1>
-        <p class="max-w-2xl text-base font-normal leading-relaxed text-para">
-          Akash vs alternative cloud platforms. Side-by-side breakdowns on pricing, container portability, and infrastructure architecture.
+        <p class="text-base leading-relaxed text-para md:text-lg">
+          Compare GPU as a service providers side by side, from hyperscalers to
+          GPU marketplaces. Start self-serve on Akash today, or reserve
+          dedicated GPU clusters with an SLA.
         </p>
       </div>
-
-      <div class="grid gap-8 md:grid-cols-2">
-        {comparisons.map((tile) => (
+      <div class="flex flex-wrap items-start gap-3">
+        <div class="flex flex-col gap-1.5">
           <a
-            href={tile.href}
-            class="group flex flex-col overflow-hidden rounded-xl border border-input bg-background transition-colors hover:bg-accent"
+            href={CONSOLE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class={buttonClass("primary")}
+            data-hub-event="hub_trial_click"
+            data-hub-location="hero"
           >
-            <div class="overflow-hidden">
-              <img
-                src={tile.image}
-                alt={tile.title}
-                class="h-[220px] w-full object-cover grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:scale-[1.03] group-hover:brightness-105"
-              />
-            </div>
-            <div class="flex flex-1 flex-col gap-3 p-6">
-              <h2 class="text-xl font-semibold text-foreground">{tile.title}</h2>
-              <p class="text-sm font-normal leading-relaxed text-para">{tile.description}</p>
-              <div class="mt-auto flex items-center gap-1 pt-4 text-sm font-medium text-foreground">
-                Read comparison
-                <svg
-                  class="h-4 w-4 translate-x-0 transition-transform duration-200 group-hover:translate-x-1"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </div>
-            </div>
+            Start free trial
           </a>
-        ))}
+          <span class="text-xs text-muted-foreground">
+            $1 in free credit, no card needed
+          </span>
+        </div>
       </div>
-    </div>
-  </TopMargin>
+      <div
+        class="flex max-w-3xl flex-col gap-5 border-t border-zinc-200 pt-6 dark:border-white/10"
+      >
+        <p
+          class="text-xs font-medium uppercase tracking-widest text-muted-foreground"
+        >
+          Trusted by
+        </p>
+        <div
+          class="grid grid-cols-2 items-center gap-x-8 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-12"
+        >
+          {
+            trustedBy.map((item) =>
+              item.image ? (
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  style={`height: ${item.height}px`}
+                  class="w-auto opacity-70 grayscale dark:invert"
+                />
+              ) : (
+                <span class="text-xl font-medium leading-none tracking-tight text-zinc-500 dark:text-zinc-400">
+                  {item.title}
+                </span>
+              ),
+            )
+          }
+        </div>
+        <ul
+          class="mt-1 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground"
+        >
+          {
+            assurances.map((item) => (
+              <li class="flex items-center gap-2">
+                <Check
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-foreground"
+                />
+                {item}
+              </li>
+            ))
+          }
+          <li>
+            <a href={CASE_STUDIES_URL} class={textLink}>
+              Read the case studies →
+            </a>
+          </li>
+        </ul>
+      </div>
+      <p class="text-xs text-muted-foreground">
+        Last updated:{" "}
+        <time datetime={isoDate(updated)}>
+          {
+            updated.toLocaleDateString("en-US", {
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+              timeZone: "UTC",
+            })
+          }
+        </time>
+      </p>
+      <p class="max-w-3xl text-base leading-relaxed text-para">
+        GPU as a service (GPUaaS) providers fall into three groups: hyperscalers
+        such as AWS, neoclouds such as CoreWeave, Lambda and Nebius, and GPU
+        clouds and marketplaces such as RunPod, Vast.ai and Akash. They differ
+        most on how fast you get GPUs, who runs them and where, security
+        options, and egress fees.
+      </p>
+    </section>
+
+    <!-- PROVIDER TABLES -->
+    <section class={section}>
+      <div class="flex max-w-3xl flex-col gap-3">
+        <h2 class={h2}>Cloud GPU providers comparison</h2>
+        <p class={note}>
+          Checked against each provider's own docs on December 10, 2026. For
+          Akash's live GPU-hour prices, see the <a
+            href={PRICING_URL}
+            class={textLink}>GPU pricing page</a
+          >.
+        </p>
+      </div>
+      {
+        tables.map((table) => (
+          <div id={table.id} class="flex scroll-mt-28 flex-col gap-3">
+            {table.caption && <p class={note}>{table.caption}</p>}
+            <div class={`${card} overflow-x-auto`}>
+              <table class="w-full min-w-[960px] border-collapse text-sm">
+                <thead>
+                  <tr class="border-b border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-white/[0.03]">
+                    <th
+                      scope="col"
+                      class="px-5 py-3 text-left font-medium text-foreground"
+                    >
+                      {table.firstColumn}
+                    </th>
+                    {columns.map((column) => (
+                      <th
+                        scope="col"
+                        class="px-5 py-3 text-left font-medium text-foreground"
+                      >
+                        {column.label}
+                      </th>
+                    ))}
+                    <th
+                      scope="col"
+                      class="px-5 py-3 text-left font-medium text-foreground"
+                    >
+                      Compare
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-200 dark:divide-white/10">
+                  {table.rows.map((row) => (
+                    <tr
+                      class={
+                        row.name === "Akash"
+                          ? "bg-zinc-50/60 dark:bg-white/[0.02]"
+                          : undefined
+                      }
+                    >
+                      <th
+                        scope="row"
+                        class="px-5 py-4 text-left align-top font-medium text-foreground"
+                      >
+                        {row.source ? (
+                          <a
+                            href={row.source}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class={textLink}
+                          >
+                            {row.name}
+                          </a>
+                        ) : (
+                          row.name
+                        )}
+                      </th>
+                      {columns.map((column) => (
+                        <td
+                          class="px-5 py-4 align-top leading-relaxed text-muted-foreground"
+                          set:html={renderInline(row[column.key])}
+                        />
+                      ))}
+                      <td class="whitespace-nowrap px-5 py-4 align-top">
+                        {row.href ? (
+                          <a href={row.href} class={textLink}>
+                            Akash vs {row.name.replace(/ \(.*\)$/, "")} →
+                          </a>
+                        ) : (
+                          <span class="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))
+      }
+      <!-- High-intent CTA: inverted panel so it reads as the next step after the tables -->
+      <div
+        class="relative overflow-hidden rounded-xl bg-zinc-950 p-6 text-white ring-1 ring-zinc-950 dark:bg-white/[0.04] dark:ring-white/10 md:p-10"
+      >
+        <div
+          class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between"
+        >
+          <div class="flex max-w-2xl flex-col gap-4">
+            <p
+              class="text-xs font-medium uppercase tracking-widest text-white/60"
+            >
+              Switching GPU clouds?
+            </p>
+            <p
+              class="text-2xl font-medium tracking-tight text-white md:text-3xl"
+            >
+              Tell us what you run today. Get GPU capacity and a quote on Akash.
+            </p>
+            <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
+              {
+                switchProof.map((item) => (
+                  <li class="flex items-center gap-2">
+                    <Check
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 text-white"
+                    />
+                    {item}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="flex shrink-0 flex-col gap-1.5">
+            <a
+              href={SALES_URL}
+              class="group inline-flex h-11 items-center justify-center gap-2 rounded-md bg-white px-6 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+              data-hub-event="hub_quote_click"
+              data-hub-location="table"
+            >
+              Get a GPU quote
+              <ArrowRight
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </a>
+            <span class="text-xs text-white/60">
+              Reserved clusters with an SLA, from SOC 2 compliant providers
+            </span>
+          </div>
+        </div>
+      </div>
+      <p class={note} set:html={renderInline(switchCopy)} />
+    </section>
+
+    <!-- COMPARISON CARDS -->
+    <section class={section}>
+      <div class="flex max-w-3xl flex-col gap-3">
+        <h2 class={h2}>Compare Akash with GPU as a service companies</h2>
+        <p class={note}>
+          Akash is an open GPU marketplace with an enterprise option. Pick the
+          provider you use today for a side-by-side comparison and migration
+          steps.
+        </p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          cards.map((item) => (
+            <a
+              href={item.href}
+              class={`${card} group flex flex-col overflow-hidden transition-colors hover:bg-zinc-50 dark:hover:bg-white/[0.04]`}
+              data-hub-event="hub_compare_card_click"
+              data-hub-competitor={item.competitor}
+            >
+              {item.image && (
+                <div class="overflow-hidden border-b border-zinc-200 dark:border-white/10">
+                  {/* Decorative: the "Akash vs" line names both providers. */}
+                  <img
+                    src={item.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    class="h-[160px] w-full object-cover grayscale transition-all duration-500 group-hover:scale-[1.03] group-hover:grayscale-0"
+                  />
+                </div>
+              )}
+              <div class="flex flex-1 flex-col gap-2 p-5">
+                <div class="flex flex-col gap-0.5">
+                  <h3 class={h3}>{item.title}</h3>
+                  <p class="text-xs font-medium text-muted-foreground">
+                    {item.versus}
+                  </p>
+                </div>
+                <p class={note}>
+                  {item.hook && (
+                    <>
+                      <span class="font-medium text-foreground">
+                        {item.hook}
+                      </span>{" "}
+                    </>
+                  )}
+                  {item.fact}
+                </p>
+                <span class="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-medium text-foreground">
+                  Read comparison
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- PLATFORM TILES -->
+    <section class={section}>
+      <div class="flex max-w-3xl flex-col gap-3">
+        <h2 class={h2}>Akash cloud GPU platform</h2>
+        <p class={note}>
+          Akash is a cloud GPU platform for teams: manage projects and budgets,
+          automate deployments over an API or from an AI coding agent, and run
+          multi-node training on InfiniBand.
+        </p>
+      </div>
+      <ul class="grid gap-4 md:grid-cols-3">
+        {
+          platformTiles.map((tile) => (
+            <li class={`${card} p-5`}>
+              <p class={note}>
+                <span
+                  class="font-medium text-foreground"
+                  set:html={renderInline(tile.title)}
+                />{" "}
+                <Fragment set:html={renderInline(tile.text)} />
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class={note}>
+        Need reserved capacity? Akash for enterprise adds dedicated bare-metal
+        clusters with an SLA, SOC 2 compliant providers and invoice billing.{
+          " "
+        }
+        <a href={ENTERPRISE_URL} class={textLink}>Akash for enterprise →</a>
+        <span aria-hidden="true" class="mx-1">·</span>
+        <a href={CONSOLE_DOCS_URL} class={textLink}>Read the docs →</a>
+      </p>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class={section}>
+      <h2 class={h2}>GPU as a service FAQ</h2>
+      {
+        /* Native disclosure: answers ship in the HTML for crawlers and need no JS. */
+      }
+      <div
+        class="divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-white/10 dark:border-white/10"
+      >
+        {
+          faq.map((item) => (
+            <details class="group">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-base font-medium leading-6 text-foreground transition-colors hover:text-muted-foreground md:py-6 md:text-lg md:leading-[30px] [&::-webkit-details-marker]:hidden">
+                {item.question}
+                <ChevronDown
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                />
+              </summary>
+              <p
+                class="pb-4 pr-8 text-sm leading-relaxed text-muted-foreground md:pb-6 md:text-lg md:leading-[30px]"
+                set:html={renderInline(item.answer)}
+              />
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- CLOSING CTA -->
+    <section class="flex flex-col items-center gap-6 text-center">
+      <h2
+        class="text-4xl font-semibold leading-tight tracking-tight text-foreground md:text-5xl md:tracking-tighter"
+      >
+        Get GPU as a service on Akash
+      </h2>
+      <p class="max-w-2xl text-base leading-relaxed text-para">
+        Start self-serve in minutes with a free trial, or talk to sales about a
+        reserved cluster.
+      </p>
+      <div class="flex flex-col items-center gap-1.5">
+        <a
+          href={CONSOLE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class={buttonClass("primary")}
+          data-hub-event="hub_trial_click"
+          data-hub-location="footer"
+        >
+          Start free trial
+        </a>
+        <span class="text-xs text-muted-foreground">
+          Start self-serve in minutes. $1 in free credit, no card needed
+        </span>
+      </div>
+    </section>
+  </div>
 </Layout>
+
+<script>
+  // GA4: hub_quote_click and hub_trial_click carry `location` (hero, table,
+  // footer); hub_compare_card_click carries `competitor`.
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>(
+      "a[data-hub-event]",
+    );
+    if (!link || typeof window.gtag !== "function") return;
+    const { hubEvent, hubLocation, hubCompetitor } = link.dataset;
+    if (!hubEvent) return;
+    window.gtag("event", hubEvent, {
+      ...(hubLocation && { location: hubLocation }),
+      ...(hubCompetitor && { competitor: hubCompetitor }),
+    });
+  });
+</script>
