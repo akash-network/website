@@ -1,0 +1,246 @@
+---
+import { isExternalHref } from "@/lib/provider-options";
+import { ArrowUpRight, ChevronRight, Plus } from "lucide-react";
+import consoleLogo from "./product-logos/deploy.svg?raw";
+import forwardsLogo from "./product-logos/forwards.svg?raw";
+import akashMlLogo from "./product-logos/inference.svg?raw";
+import marketsLogo from "./product-logos/markets.svg?raw";
+import providerLogo from "./product-logos/provide.svg?raw";
+import ProductMotif, { type Motif } from "./product-motif.astro";
+import { ProvideComputeTrigger } from "./ProvideComputeTrigger";
+
+interface Tile {
+  name: string;
+  logo: string;
+  title: string;
+  description: string;
+  motif: Motif;
+  /** Product colour; the header's Get started menu uses the same families. */
+  accent: string;
+  cta: string;
+  /** Without one, the tile opens the HomeNode / data center chooser. */
+  href?: string;
+  /** Second link, written as the end of the description. */
+  descriptionLink?: { label: string; ariaLabel: string; href: string };
+}
+
+const TILES: Tile[] = [
+  {
+    name: "Akash Console",
+    logo: consoleLogo,
+    title: "Run any container",
+    description: "Pick a bid and deploy.",
+    motif: "deploy",
+    accent: "#ff414c",
+    cta: "Deploy Now",
+    href: "https://console.akash.network",
+    descriptionLink: {
+      label: "See how",
+      ariaLabel: "See how Akash Console works",
+      href: "/deploy/",
+    },
+  },
+  {
+    name: "AkashML",
+    logo: akashMlLogo,
+    title: "Run open models",
+    description: "Through an OpenAI-compatible API.",
+    motif: "inference",
+    accent: "#3b7be0",
+    cta: "Launch AkashML",
+    href: "https://akashml.com",
+  },
+  {
+    name: "Akash Providers",
+    logo: providerLogo,
+    title: "Provide compute",
+    description: "A single GPU or a full data center.",
+    motif: "provide",
+    accent: "#f0932b",
+    cta: "Become a Provider",
+  },
+  {
+    name: "Akash Forwards",
+    logo: forwardsLogo,
+    title: "Agree GPU rates ahead",
+    description: "A forward market, coming soon.",
+    motif: "forwards",
+    accent: "#7c5ce0",
+    cta: "Learn more",
+    href: "https://forwards.akash.network/",
+  },
+  {
+    name: "Akash Markets",
+    logo: marketsLogo,
+    title: "Buy and sell GPU time",
+    description: "A compute market, in preview.",
+    motif: "markets",
+    accent: "#1f9d6b",
+    cta: "See the preview",
+    href: "https://markets.akash.network/",
+  },
+];
+
+const linkProps = (href: string) =>
+  isExternalHref(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
+
+// The ::after stretches the main link over the whole tile.
+const CTA_CLASS =
+  "inline-flex items-center gap-1 text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-2xl hover:no-underline focus-visible:after:ring-2 focus-visible:after:ring-foreground focus-visible:after:ring-offset-4 focus-visible:after:ring-offset-background";
+const CHEVRON_CLASS =
+  "h-4 w-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1";
+---
+
+<section class="container w-full pb-14 pt-10 md:py-20">
+  <h2
+    class="mb-8 text-center text-2xl font-semibold leading-tight text-foreground md:mb-10 md:text-[32px]"
+  >
+    Where do you want to start?
+  </h2>
+
+  {/* One row at every size: it scrolls sideways until all five tiles fit. */}
+  <ul
+    class="scrollbar-none -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 py-1 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-y-0 lg:overflow-visible lg:px-0"
+  >
+    {
+      TILES.map((tile) => (
+        <li
+          class="group relative flex w-[264px] shrink-0 snap-start flex-col lg:row-span-4 lg:grid lg:w-auto lg:grid-rows-subgrid"
+          style={`--tile-accent:${tile.accent}`}
+        >
+          <div class="tile relative aspect-[15/23] overflow-hidden rounded-2xl">
+            <div
+              class:list={["logo", `logo-${tile.motif}`]}
+              aria-hidden="true"
+              set:html={tile.logo}
+            />
+            <span class="corner" aria-hidden="true">
+              {tile.href ? <ArrowUpRight /> : <Plus />}
+            </span>
+            <ProductMotif name={tile.motif} />
+          </div>
+          <h3 class="mt-4 text-base font-medium leading-snug text-foreground">
+            <span class="sr-only">{tile.name}: </span>
+            {tile.title}
+          </h3>
+          <p class="text-sm leading-snug text-para">
+            {tile.description}
+            {tile.descriptionLink && (
+              <a
+                href={tile.descriptionLink.href}
+                aria-label={tile.descriptionLink.ariaLabel}
+                class="relative z-10 text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors after:inline-block after:text-para after:content-['.'] hover:decoration-foreground"
+                set:text={tile.descriptionLink.label}
+              />
+            )}
+          </p>
+          <div class="mt-auto pt-3 lg:mt-0">
+            {tile.href ? (
+              <a
+                href={tile.href}
+                {...linkProps(tile.href)}
+                aria-label={`${tile.cta}: ${tile.name}`}
+                class={CTA_CLASS}
+              >
+                {tile.cta}
+                <ChevronRight className={CHEVRON_CLASS} aria-hidden="true" />
+              </a>
+            ) : (
+              <ProvideComputeTrigger client:visible className={CTA_CLASS}>
+                {tile.cta}
+                <ChevronRight className={CHEVRON_CLASS} aria-hidden="true" />
+              </ProvideComputeTrigger>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  /* One recipe for all five: a shared neutral with a soft glow of the product
+     colour, so the tiles differ in hue but not in weight. */
+  .tile {
+    --u: calc(100cqw / 240);
+    --base: #f3f2f0;
+    --glow: 24%;
+    container-type: inline-size;
+    background: var(--base);
+  }
+  :global(.dark) .tile {
+    --base: #1b1b1b;
+    --glow: 20%;
+  }
+  .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        110% 75% at 85% 105%,
+        color-mix(in oklab, var(--tile-accent) var(--glow), var(--base)),
+        transparent
+      ),
+      linear-gradient(
+        color-mix(in oklab, var(--tile-accent) 5%, var(--base)),
+        color-mix(in oklab, var(--tile-accent) 11%, var(--base))
+      );
+  }
+  .logo {
+    position: absolute;
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 20);
+    display: flex;
+    align-items: flex-end;
+    height: calc(var(--u) * 16);
+    color: #0a0a0a;
+  }
+  :global(.dark) .logo {
+    color: #fafafa;
+  }
+  .logo :global(svg) {
+    display: block;
+    width: auto;
+    height: 100%;
+  }
+  /* Its letters fill less of the file than the other logos', but run wider. */
+  .logo-inference :global(svg) {
+    height: 122%;
+  }
+  .corner {
+    position: absolute;
+    right: calc(var(--u) * 14);
+    top: calc(var(--u) * 16);
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 24);
+    height: calc(var(--u) * 24);
+    border-radius: 50%;
+    background: #ffffff;
+    color: #0a0a0a;
+    opacity: 0;
+    transform: translate(calc(var(--u) * -6), calc(var(--u) * 6));
+  }
+  .corner :global(svg) {
+    width: 58%;
+    height: 58%;
+  }
+  .group:is(:hover, :has(:focus-visible)) .corner {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .corner {
+      transition:
+        opacity 250ms ease,
+        transform 350ms cubic-bezier(0.3, 0.7, 0.2, 1);
+    }
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+</style>

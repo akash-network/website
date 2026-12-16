@@ -1,0 +1,762 @@
+---
+/**
+ * Close-up product visuals for the Get Started tiles. Decorative: every value is
+ * an example. Everything is sized in --u (1/240 of the tile width), so a motif
+ * scales with its tile. Hovering or focusing the tile (.group) plays one small
+ * change per motif; with reduced motion it switches without moving.
+ */
+export type Motif = "inference" | "deploy" | "provide" | "forwards" | "markets";
+
+interface Props {
+  name: Motif;
+}
+
+const { name } = Astro.props;
+
+const MODELS = [
+  "DeepSeek V4 Flash",
+  "GLM 5.3",
+  "Kimi K3.1 Pro",
+  "Llama 3.3 70B",
+];
+const SELECTED_MODEL = "Kimi K3.1 Pro";
+const NEXT_MODEL = "Llama 3.3 70B";
+
+const BIDS = [
+  { provider: "Helio Stack", region: "eu-west", price: "0.44" },
+  { provider: "Tundra Cloud", region: "eu-central", price: "0.41" },
+  { provider: "Polaris", region: "us-east", price: "0.38", best: true },
+  { provider: "Flatiron", region: "us-west", price: "0.42" },
+  { provider: "Northline", region: "ca-east", price: "0.46" },
+];
+
+// Eight GPUs on one node: leased, newly leased, next to be leased, free.
+const GPUS = ["on", "on", "on", "on", "on", "new", "next", "off"];
+
+const ASKS = [
+  { price: "7.20", size: 92, next: 70 },
+  { price: "7.15", size: 66, next: 84 },
+  { price: "7.10", size: 38, next: 52 },
+];
+const ORDERS_BID = [
+  { price: "7.00", size: 48, next: 80 },
+  { price: "6.95", size: 74, next: 58 },
+  { price: "6.90", size: 100, next: 88 },
+];
+---
+
+<div class:list={["motif", `motif-${name}`]} aria-hidden="true">
+  {
+    name === "inference" && (
+      <>
+        <div class="models">
+          <div class="pick">
+            <svg viewBox="0 0 16 16">
+              <path d="M3.5 8.5l3 3 6-7" />
+            </svg>
+          </div>
+          {MODELS.map((model) => (
+            <div
+              class:list={[
+                "model",
+                model === SELECTED_MODEL && "is-on",
+                model === NEXT_MODEL && "is-next",
+              ]}
+            >
+              {model}
+            </div>
+          ))}
+        </div>
+        <div class="glass">
+          <div class="composer">
+            <p>
+              Review this pull request and suggest a fix
+              <i class="caret" />
+            </p>
+            <div class="row">
+              <span class="chip swap">
+                <span>{SELECTED_MODEL}</span>
+                <span>{NEXT_MODEL}</span>
+              </span>
+              <span class="send">
+                <svg viewBox="0 0 16 16">
+                  <path d="M8 13V3.5M3.8 7.5L8 3.3l4.2 4.2" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  {
+    name === "deploy" && (
+      <div class="bids">
+        {BIDS.map((bid) => (
+          <div class:list={["bid", bid.best && "is-best"]}>
+            <div class="row">
+              <b>{bid.provider}</b>
+              <b>
+                ${bid.price}
+                <small>/hr</small>
+              </b>
+            </div>
+            <div class="row sub">
+              <span>1 × RTX 4090</span>
+              <span>{bid.region}</span>
+            </div>
+            {bid.best && (
+              <div class="accept swap">
+                <span>Accept bid</span>
+                <span>Lease created</span>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  {
+    name === "provide" && (
+      <>
+        <div class="node">
+          <div class="row">
+            <b>Your node</b>
+            <span class="status">
+              <span class="swap">
+                <span>6</span>
+                <span>7</span>
+              </span>
+              of 8 leased
+            </span>
+          </div>
+          <div class="gpus">
+            {GPUS.map((state) => (
+              <i class={state} />
+            ))}
+          </div>
+        </div>
+        <div class="toast">
+          <i class="dot" />
+          <span>
+            <b>New lease</b>1 × RTX 5090
+          </span>
+        </div>
+      </>
+    )
+  }
+
+  {
+    name === "forwards" && (
+      <>
+        <svg class="curve" viewBox="0 0 240 320" preserveAspectRatio="none">
+          <g class="grid">
+            <path d="M0 136H240M0 190H240M0 244H240" />
+          </g>
+          <path class="cursor" d="M128 112V262" />
+          <path
+            class="line"
+            d="M-4 232C18 230 28 206 50 208C74 210 78 178 98 172C112 168 118 166 128 166C150 166 152 190 174 186C198 182 202 142 244 134"
+          />
+        </svg>
+        <i class="point" />
+        <div class="tip">
+          <span class="swap">
+            <span>June delivery</span>
+            <span>July delivery</span>
+          </span>
+          <b>
+            <span class="swap">
+              <span>$7.05</span>
+              <span>$6.85</span>
+            </span>
+            <small>/GPU-hour</small>
+          </b>
+        </div>
+        <div class="months">
+          <span>Apr</span>
+          <span>May</span>
+          <span class="is-on">Jun</span>
+          <span class="is-next">Jul</span>
+          <span>Aug</span>
+        </div>
+      </>
+    )
+  }
+
+  {
+    name === "markets" && (
+      <>
+        <div class="tabs">
+          <span class="is-on">Spot</span>
+          <span class="is-next">Forwards</span>
+          <span>Reserve</span>
+        </div>
+        <div class="book">
+          {ASKS.map((order) => (
+            <div class="order ask">
+              <i style={`--size:${order.size}%;--next:${order.next}%`} />
+              <span>{order.price}</span>
+              <span class="swap">
+                <span>{order.size}</span>
+                <span>{order.next}</span>
+              </span>
+            </div>
+          ))}
+          <div class="mid">
+            <b>7.05</b>
+            <span>USD / GPU-hour</span>
+          </div>
+          {ORDERS_BID.map((order) => (
+            <div class="order">
+              <i style={`--size:${order.size}%;--next:${order.next}%`} />
+              <span>{order.price}</span>
+              <span class="swap">
+                <span>{order.size}</span>
+                <span>{order.next}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </>
+    )
+  }
+</div>
+
+<style>
+  /* 0 = resting month, 1 = next month. Registered so it can transition. */
+  @property --step {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+  .motif {
+    --u: calc(100cqw / 240);
+    --card: #ffffff;
+    --ink: #0a0a0a;
+    --dim: #737373;
+    --faint: rgb(10 10 10 / 0.2);
+    --line: rgb(10 10 10 / 0.08);
+    --fill: #f0efed;
+    --solid: #171717;
+    --on-solid: #fafafa;
+    --shadow:
+      0 calc(var(--u) * 1) calc(var(--u) * 2) rgb(10 10 10 / 0.06),
+      0 calc(var(--u) * 14) calc(var(--u) * 28) rgb(10 10 10 / 0.12);
+    position: absolute;
+    inset: calc(var(--u) * 48) 0 0;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: calc(var(--u) * 13);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    user-select: none;
+  }
+  :global(.dark) .motif {
+    --card: #2b2b2b;
+    --ink: #fafafa;
+    --dim: #a3a3a3;
+    --faint: rgb(255 255 255 / 0.25);
+    --line: rgb(255 255 255 / 0.1);
+    --fill: #383838;
+    --solid: #fafafa;
+    --on-solid: #0a0a0a;
+    --shadow:
+      0 0 0 1px rgb(255 255 255 / 0.06),
+      0 calc(var(--u) * 14) calc(var(--u) * 28) rgb(0 0 0 / 0.45);
+  }
+  .motif-deploy {
+    mask-image: linear-gradient(transparent, #000 16%);
+  }
+  .motif b {
+    font-weight: 600;
+  }
+  .motif small {
+    font-size: 0.8em;
+    font-weight: 400;
+    color: var(--dim);
+  }
+  .motif svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* Two stacked labels; the second replaces the first on hover. */
+  .swap {
+    display: inline-grid;
+    overflow: hidden;
+  }
+  .swap > span {
+    grid-area: 1 / 1;
+  }
+  .swap > span:last-child {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+  :global(.group:is(:hover, :has(:focus-visible))) .swap > span:first-child {
+    opacity: 0;
+    transform: translateY(-70%);
+  }
+  :global(.group:is(:hover, :has(:focus-visible))) .swap > span:last-child {
+    opacity: 1;
+    transform: none;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--u) * 8);
+  }
+  .sub {
+    color: var(--dim);
+    font-size: calc(var(--u) * 11.5);
+  }
+
+  /* AkashML */
+  .models {
+    position: absolute;
+    left: calc(var(--u) * 26);
+    right: calc(var(--u) * 26);
+    bottom: calc(var(--u) * 172);
+    font-size: calc(var(--u) * 15);
+  }
+  .model {
+    position: relative;
+    padding: calc(var(--u) * 7) calc(var(--u) * 10);
+    color: var(--dim);
+  }
+  .model:nth-of-type(2) {
+    opacity: 0.35;
+  }
+  .model:nth-of-type(3) {
+    opacity: 0.75;
+  }
+  .model.is-on,
+  :global(.group:is(:hover, :has(:focus-visible))) .model.is-next {
+    color: var(--ink);
+  }
+  :global(.group:is(:hover, :has(:focus-visible))) .model.is-on {
+    color: var(--dim);
+  }
+  /* Highlight behind the third of four equal rows. */
+  .pick {
+    position: absolute;
+    inset: 50% 0 25%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: calc(var(--u) * 10);
+    border-radius: calc(var(--u) * 8);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .pick svg {
+    width: calc(var(--u) * 14);
+    color: var(--tile-accent);
+  }
+  :global(.group:is(:hover, :has(:focus-visible))) .pick {
+    transform: translateY(100%);
+  }
+  .glass {
+    position: absolute;
+    left: calc(var(--u) * 16);
+    right: calc(var(--u) * 16);
+    bottom: calc(var(--u) * 28);
+    padding: calc(var(--u) * 6);
+    border-radius: calc(var(--u) * 18);
+    background: rgb(255 255 255 / 0.35);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.7),
+      var(--shadow);
+  }
+  :global(.dark) .glass {
+    background: rgb(255 255 255 / 0.06);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      var(--shadow);
+  }
+  .composer {
+    padding: calc(var(--u) * 13);
+    border-radius: calc(var(--u) * 12);
+    background: var(--card);
+    font-size: calc(var(--u) * 15);
+  }
+  .composer p {
+    margin-bottom: calc(var(--u) * 16);
+    color: var(--ink);
+  }
+  .caret {
+    display: inline-block;
+    width: calc(var(--u) * 1.5);
+    height: 1em;
+    margin-left: calc(var(--u) * 1);
+    vertical-align: -0.12em;
+    background: var(--tile-accent);
+  }
+  .chip {
+    padding: calc(var(--u) * 4) calc(var(--u) * 9);
+    border-radius: 99px;
+    background: var(--fill);
+    font-size: calc(var(--u) * 11.5);
+    text-align: center;
+  }
+  .send {
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 28);
+    height: calc(var(--u) * 28);
+    border-radius: 50%;
+    background: var(--tile-accent);
+    color: #fff;
+  }
+  .send svg {
+    width: calc(var(--u) * 14);
+  }
+
+  /* Console */
+  .bids {
+    position: absolute;
+    left: calc(var(--u) * 22);
+    right: calc(var(--u) * 22);
+    top: 50%;
+    display: grid;
+    gap: calc(var(--u) * 10);
+    transform: translateY(-50%);
+  }
+  .bid {
+    padding: calc(var(--u) * 12) calc(var(--u) * 14);
+    border-radius: calc(var(--u) * 12);
+    background: var(--card);
+    opacity: 0.55;
+  }
+  .bid .row:first-child {
+    font-size: calc(var(--u) * 14);
+  }
+  .bid.is-best {
+    margin-inline: calc(var(--u) * -8);
+    padding: calc(var(--u) * 16) calc(var(--u) * 18);
+    opacity: 1;
+    box-shadow: var(--shadow);
+  }
+  .bid.is-best .row:first-child {
+    font-size: calc(var(--u) * 17);
+  }
+  :global(.group:is(:hover, :has(:focus-visible))) .bid:not(.is-best) {
+    opacity: 0.3;
+  }
+  .accept {
+    display: grid;
+    margin-top: calc(var(--u) * 14);
+    padding: calc(var(--u) * 8);
+    border-radius: calc(var(--u) * 8);
+    background: var(--solid);
+    color: var(--on-solid);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* Provide compute: the node card bleeds off the right edge. */
+  .node {
+    position: absolute;
+    left: calc(var(--u) * 24);
+    top: calc(var(--u) * 48);
+    width: calc(var(--u) * 250);
+    padding: calc(var(--u) * 18);
+    border-radius: calc(var(--u) * 16);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    font-size: calc(var(--u) * 15);
+  }
+  .node .row {
+    justify-content: flex-start;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--u) * 3.5);
+    color: var(--dim);
+    font-size: calc(var(--u) * 12);
+  }
+  .status::before {
+    content: "";
+    width: calc(var(--u) * 6);
+    height: calc(var(--u) * 6);
+    border-radius: 50%;
+    background: #10b981;
+    margin-right: calc(var(--u) * 1.5);
+  }
+  .gpus {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: calc(var(--u) * 8);
+    margin-top: calc(var(--u) * 16);
+    padding-bottom: calc(var(--u) * 34);
+  }
+  .gpus i {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: calc(var(--u) * 7);
+    background: color-mix(in oklab, var(--tile-accent) 40%, var(--card));
+    color: #ffffff;
+  }
+  /* The die, so a square reads as a chip. */
+  .gpus i::after {
+    content: "";
+    position: absolute;
+    inset: 26% 24%;
+    border-radius: calc(var(--u) * 3);
+    background: currentColor;
+    opacity: 0.42;
+  }
+  .gpus .off,
+  .gpus .next {
+    background: var(--fill);
+    color: rgb(128 128 128 / 0.4);
+  }
+  :global(.group:is(:hover, :has(:focus-visible))) .toast {
+    transform: translateY(calc(var(--u) * -5));
+  }
+  .gpus .new,
+  .dot,
+  :global(.group:is(:hover, :has(:focus-visible))) .gpus .next {
+    background: var(--tile-accent);
+    color: #ffffff;
+  }
+  .toast {
+    position: absolute;
+    left: calc(var(--u) * 48);
+    bottom: calc(var(--u) * 27);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 10);
+    padding: calc(var(--u) * 11) calc(var(--u) * 18) calc(var(--u) * 11)
+      calc(var(--u) * 14);
+    border-radius: calc(var(--u) * 12);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--dim);
+    font-size: calc(var(--u) * 12);
+  }
+  .toast b {
+    display: block;
+    color: var(--ink);
+    font-size: calc(var(--u) * 14);
+  }
+  .dot {
+    width: calc(var(--u) * 10);
+    height: calc(var(--u) * 10);
+    border-radius: 50%;
+  }
+
+  /* Compute Forwards: the marker follows the curve from June to July. */
+  :global(.group:is(:hover, :has(:focus-visible))) .motif-forwards {
+    --step: 1;
+  }
+  .curve {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .motif .grid path {
+    stroke: var(--faint);
+    stroke-width: 1;
+    stroke-dasharray: 0.1 5;
+  }
+  .motif .cursor {
+    stroke: var(--faint);
+    stroke-width: 3;
+    transform: translateX(calc(var(--step) * 48px));
+  }
+  .motif .line {
+    stroke: var(--tile-accent);
+    stroke-width: 5;
+  }
+  .point {
+    /* Smoothstep, which matches this stretch of the curve. */
+    --drop: calc(var(--step) * var(--step) * (3 - 2 * var(--step)) * 19.6);
+    position: absolute;
+    transform: translate(
+      calc(var(--step) * var(--u) * 48),
+      calc(var(--drop) * var(--u))
+    );
+    left: calc(var(--u) * 120);
+    top: calc(var(--u) * 158);
+    width: calc(var(--u) * 16);
+    height: calc(var(--u) * 16);
+    border: calc(var(--u) * 4.5) solid var(--card);
+    border-radius: 50%;
+    background: var(--tile-accent);
+    box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 6) rgb(10 10 10 / 0.2);
+  }
+  .tip {
+    position: absolute;
+    transform: translateX(calc(var(--step) * var(--u) * 40));
+    left: calc(var(--u) * 36);
+    top: calc(var(--u) * 44);
+    padding: calc(var(--u) * 12) calc(var(--u) * 16);
+    border-radius: calc(var(--u) * 12);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--dim);
+    font-size: calc(var(--u) * 12);
+  }
+  .tip b {
+    display: flex;
+    align-items: baseline;
+    gap: calc(var(--u) * 5);
+    color: var(--ink);
+    font-size: calc(var(--u) * 21);
+    letter-spacing: -0.03em;
+  }
+  .tip small {
+    font-size: calc(var(--u) * 12);
+    letter-spacing: -0.01em;
+  }
+  .months {
+    position: absolute;
+    left: calc(var(--u) * 8);
+    right: calc(var(--u) * -8);
+    top: calc(var(--u) * 272);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    color: color-mix(in srgb, var(--ink) 72%, transparent);
+    font-size: calc(var(--u) * 12);
+    text-align: center;
+  }
+  .months .is-on,
+  .months .is-next {
+    font-weight: 500;
+  }
+  .months .is-on,
+  :global(.group:is(:hover, :has(:focus-visible))) .months .is-next {
+    color: var(--ink);
+  }
+  :global(.group:is(:hover, :has(:focus-visible))) .months .is-on {
+    color: inherit;
+  }
+
+  /* Akash Markets: tabs and book bleed off the right edge. */
+  .tabs {
+    position: absolute;
+    left: calc(var(--u) * 24);
+    top: calc(var(--u) * 34);
+    display: flex;
+    padding: calc(var(--u) * 4);
+    border-radius: calc(var(--u) * 11);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--dim);
+    font-size: calc(var(--u) * 14);
+    font-weight: 500;
+  }
+  .tabs span {
+    padding: calc(var(--u) * 7) calc(var(--u) * 13);
+    border-radius: calc(var(--u) * 8);
+  }
+  .tabs .is-on,
+  :global(.group:is(:hover, :has(:focus-visible))) .tabs .is-next {
+    background: var(--solid);
+    color: var(--on-solid);
+  }
+  :global(.group:is(:hover, :has(:focus-visible))) .tabs .is-on {
+    background: transparent;
+    color: inherit;
+  }
+  .book {
+    position: absolute;
+    left: calc(var(--u) * 24);
+    top: calc(var(--u) * 92);
+    width: calc(var(--u) * 240);
+    padding: calc(var(--u) * 12) 0;
+    border-radius: calc(var(--u) * 16);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    font-variant-numeric: tabular-nums;
+  }
+  .order {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    margin: calc(var(--u) * 3) 0;
+    padding: calc(var(--u) * 4) calc(var(--u) * 46) calc(var(--u) * 4)
+      calc(var(--u) * 16);
+    color: var(--dim);
+  }
+  .order i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--size);
+    max-width: 90%;
+    background: var(--fill);
+  }
+  :global(.group:is(:hover, :has(:focus-visible))) .order i {
+    width: var(--next);
+  }
+  .order:not(.ask) i {
+    background: var(--tile-accent);
+    opacity: 0.18;
+  }
+  .order > span {
+    position: relative;
+  }
+  .order .swap {
+    text-align: right;
+  }
+  .order > span:nth-child(2) {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .mid {
+    display: flex;
+    align-items: baseline;
+    gap: calc(var(--u) * 7);
+    padding: calc(var(--u) * 7) calc(var(--u) * 16);
+    color: var(--dim);
+    font-size: calc(var(--u) * 11.5);
+  }
+  .mid b {
+    color: var(--ink);
+    font-size: calc(var(--u) * 24);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .caret {
+      animation: blink 1.1s steps(1) infinite;
+    }
+    .swap > span,
+    .pick,
+    .toast {
+      transition:
+        transform 450ms cubic-bezier(0.3, 0.7, 0.2, 1),
+        opacity 300ms ease;
+    }
+    .model,
+    .bid,
+    .gpus i,
+    .months span,
+    .tabs span {
+      transition:
+        color 350ms ease,
+        background-color 350ms ease,
+        opacity 350ms ease;
+    }
+    .order i {
+      transition: width 600ms cubic-bezier(0.3, 0.7, 0.2, 1);
+    }
+    .motif-forwards {
+      transition: --step 700ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
