@@ -1,9 +1,6 @@
 ---
-import { getSiteMenuData } from "../header/site-menu/menu-data";
-import SiteMenu from "../header/site-menu/site-menu";
+import SiteMenu from "../header/site-menu/site-menu.astro";
 import Logo from "../ui/logo.astro";
-
-const siteMenuData = await getSiteMenuData();
 ---
 
 <nav class="flex h-16 border-b border-[#e6e8eb] dark:border-[#333]">
@@ -45,7 +42,7 @@ const siteMenuData = await getSiteMenuData();
       </a>
       <!-- This header only shows from lg up; below that the docs layout uses
            the marketing header, whose hamburger menu has no site menu. -->
-      <SiteMenu client:media="(min-width: 1024px)" data={siteMenuData} />
+      <SiteMenu media="(min-width: 1024px)" />
     </div>
   </div>
 </nav>

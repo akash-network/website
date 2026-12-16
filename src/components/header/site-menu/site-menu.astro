@@ -1,0 +1,20 @@
+---
+import ProductTileArt from "./product-tile-art.astro";
+import SiteMenu from "./site-menu";
+
+interface Props {
+  /** When the menu hydrates: the widths its header is shown at. */
+  media: string;
+  hideDarkToggle?: boolean;
+}
+
+const { media, hideDarkToggle } = Astro.props;
+---
+
+<SiteMenu client:media={media} hideDarkToggle={hideDarkToggle}>
+  <ProductTileArt name="inference" slot="inference" />
+  <ProductTileArt name="deploy" slot="deploy" />
+  <ProductTileArt name="provide" slot="provide" />
+  <ProductTileArt name="forwards" slot="forwards" />
+  <ProductTileArt name="markets" slot="markets" />
+</SiteMenu>

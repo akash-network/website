@@ -1,0 +1,138 @@
+---
+import { ArrowUpRight, Plus } from "lucide-react";
+import consoleLogo from "@/components/home/product-logos/deploy.svg?url";
+import consoleSvg from "@/components/home/product-logos/deploy.svg?raw";
+import forwardsLogo from "@/components/home/product-logos/forwards.svg?url";
+import forwardsSvg from "@/components/home/product-logos/forwards.svg?raw";
+import akashMlLogo from "@/components/home/product-logos/inference.svg?url";
+import akashMlSvg from "@/components/home/product-logos/inference.svg?raw";
+import marketsLogo from "@/components/home/product-logos/markets.svg?url";
+import marketsSvg from "@/components/home/product-logos/markets.svg?raw";
+import providerLogo from "@/components/home/product-logos/provide.svg?url";
+import providerSvg from "@/components/home/product-logos/provide.svg?raw";
+import ProductMotif, {
+  type Motif,
+} from "@/components/home/product-motif.astro";
+
+// The homepage Get Started tile without its caption: logo, product colour and
+// animated visual. Hovering or focusing the surrounding .group plays it.
+interface Props {
+  name: Motif;
+}
+
+const { name } = Astro.props;
+
+// The header is on every page, so the logos are files that load when the menu
+// opens rather than inline SVG.
+const ART: Record<Motif, { logo: string; svg: string; accent: string }> = {
+  inference: { logo: akashMlLogo, svg: akashMlSvg, accent: "#3b7be0" },
+  deploy: { logo: consoleLogo, svg: consoleSvg, accent: "#ff414c" },
+  provide: { logo: providerLogo, svg: providerSvg, accent: "#f0932b" },
+  forwards: { logo: forwardsLogo, svg: forwardsSvg, accent: "#7c5ce0" },
+  markets: { logo: marketsLogo, svg: marketsSvg, accent: "#1f9d6b" },
+};
+const { logo, svg, accent } = ART[name];
+
+// Some letters (the p in "providers") reach past the file's own viewBox, so
+// show a little more to the right and below.
+const [width, height] = svg
+  .match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)!
+  .slice(1)
+  .map(Number);
+const view = [Math.ceil(width * 1.02), Math.ceil(height * 1.3)];
+---
+
+<div
+  class="tile relative aspect-[15/23] overflow-hidden rounded-2xl"
+  style={`--tile-accent:${accent}`}
+  aria-hidden="true"
+>
+  <img
+    class:list={["logo", `logo-${name}`]}
+    src={`${logo}#svgView(viewBox(0,0,${view.join()}))`}
+    width={view[0]}
+    height={view[1]}
+    alt=""
+  />
+  {/* A plus for the tile that opens a chooser instead of a page. */}
+  <span class="corner">
+    {name === "provide" ? <Plus /> : <ArrowUpRight />}
+  </span>
+  <ProductMotif name={name} />
+</div>
+
+<style>
+  /* One recipe for all five: a shared neutral with a soft glow of the product
+     colour, so the tiles differ in hue but not in weight. */
+  .tile {
+    --u: calc(100cqw / 240);
+    --base: #f3f2f0;
+    --glow: 24%;
+    container-type: inline-size;
+    background: var(--base);
+  }
+  :global(.dark) .tile {
+    --base: #1b1b1b;
+    --glow: 20%;
+  }
+  .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        110% 75% at 85% 105%,
+        color-mix(in oklab, var(--tile-accent) var(--glow), var(--base)),
+        transparent
+      ),
+      linear-gradient(
+        color-mix(in oklab, var(--tile-accent) 5%, var(--base)),
+        color-mix(in oklab, var(--tile-accent) 11%, var(--base))
+      );
+  }
+  .logo {
+    --size: 16;
+    position: absolute;
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * (36 - var(--size)));
+    width: auto;
+    max-width: none;
+    height: calc(var(--u) * var(--size) * 1.3);
+  }
+  :global(.dark) .logo {
+    filter: invert(1);
+  }
+  /* Its letters fill less of the file than the other logos', but run wider. */
+  .logo-inference {
+    --size: 19.5;
+  }
+  .corner {
+    position: absolute;
+    right: calc(var(--u) * 14);
+    top: calc(var(--u) * 16);
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 24);
+    height: calc(var(--u) * 24);
+    border-radius: 50%;
+    background: #ffffff;
+    color: #0a0a0a;
+    opacity: 0;
+    transform: translate(calc(var(--u) * -6), calc(var(--u) * 6));
+  }
+  .corner :global(svg) {
+    width: 58%;
+    height: 58%;
+  }
+  :global(.group:is(:hover, :has(:focus-visible))) .corner {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .corner {
+      transition:
+        opacity 250ms ease,
+        transform 350ms cubic-bezier(0.3, 0.7, 0.2, 1);
+    }
+  }
+</style>
