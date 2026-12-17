@@ -7,7 +7,7 @@ import type { GpuDetailPage, GpuLink } from "./types";
 // NVL72 product page (checked 2026-11-20).
 
 const PRICE_POST = "/the-bid/blackwell-vera-rubin-gpu-prices-2027/";
-const GB300_POST = "/the-bid/nvidia-gb300-nvl72-specs-vs-b300-2026/";
+const GB300_POST = "/the-bid/nvidia-gb300-nvl72-vs-b300/";
 // The form's GPU option id is "rubin", the same placeholder id the pricing table uses.
 const ACCESS_HREF = "/next-gen-gpus/?gpu=rubin#request-access";
 

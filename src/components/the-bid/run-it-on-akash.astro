@@ -48,7 +48,11 @@ const priceFormat = {
     Run it on Akash
   </h2>
   <p class="mt-2 text-sm leading-6 text-muted-foreground md:text-base">
-    Rent the GPU and run the model yourself, or call it through an API.
+    {
+      cta.reserve
+        ? "Reserve the GPUs and run the model yourself, or call it through an API."
+        : "Rent the GPU and run the model yourself, or call it through an API."
+    }
   </p>
 
   <div class="mt-6 grid gap-4 md:grid-cols-2">
@@ -58,12 +62,15 @@ const priceFormat = {
           <div class={card}>
             <div class="flex items-center justify-between gap-3">
               <p class={label}>Akash Console</p>
-              <LiveBadge />
+              {!cta.reserve && <LiveBadge />}
             </div>
-            <p class={title}>Rent the GPU</p>
+            <p class={title}>
+              {cta.reserve ? "Reserve the GPUs" : "Rent the GPU"}
+            </p>
             <p class={body}>
-              Deploy any container on {cta.gpuPhrase}. Providers bid on your
-              deployment and you accept the offer you want.
+              {cta.reserve
+                ? `Reserve ${cta.gpuPhrase.replace(/^an? /, "")} capacity as a dedicated cluster, quoted for your workload.`
+                : `Deploy any container on ${cta.gpuPhrase}. Providers bid on your deployment and you accept the offer you want.`}
             </p>
             <p class={meta}>
               <span
