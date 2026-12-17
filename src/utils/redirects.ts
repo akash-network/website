@@ -411,4 +411,13 @@ export const redirects = {
   // Nov 2026: the Blackwell page became the next-gen GPUs page (B300 to Vera Rubin).
   "/nvidia-blackwell-gpus": "/next-gen-gpus/",
   "/nvidia-blackwell-gpus/": "/next-gen-gpus/",
+  // Dec 2026: the GB300 post moved to a URL without the year.
+  "/the-bid/nvidia-gb300-nvl72-specs-vs-b300-2026":
+    "/the-bid/nvidia-gb300-nvl72-vs-b300/",
+  "/the-bid/nvidia-gb300-nvl72-specs-vs-b300-2026/":
+    "/the-bid/nvidia-gb300-nvl72-vs-b300/",
+  "/bits/nvidia-gb300-nvl72-specs-vs-b300-2026":
+    "/the-bid/nvidia-gb300-nvl72-vs-b300/",
+  "/bits/nvidia-gb300-nvl72-specs-vs-b300-2026/":
+    "/the-bid/nvidia-gb300-nvl72-vs-b300/",
 };

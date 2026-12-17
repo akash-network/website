@@ -60,7 +60,7 @@ Google's case is price-performance and control of supply. In its April 2026 tech
 
 ## How do Google TPUs compare with NVIDIA GPUs on specs?
 
-Per chip, Google's Ironwood TPU and NVIDIA's B300 are close on FP8 compute: 4,614 TFLOPS peak for Ironwood against 4,500 TFLOPS dense for the B300, with the B300 carrying more memory per chip. The large gap is scale-up: an Ironwood pod links up to 9,216 chips over Google's interconnect, while B300 GPUs share NVLink across 8 GPUs per HGX server or 72 per [GB300 NVL72 rack](/the-bid/nvidia-gb300-nvl72-specs-vs-b300-2026/).
+Per chip, Google's Ironwood TPU and NVIDIA's B300 are close on FP8 compute: 4,614 TFLOPS peak for Ironwood against 4,500 TFLOPS dense for the B300, with the B300 carrying more memory per chip. The large gap is scale-up: an Ironwood pod links up to 9,216 chips over Google's interconnect, while B300 GPUs share NVLink across 8 GPUs per HGX server or 72 per [GB300 NVL72 rack](/the-bid/nvidia-gb300-nvl72-vs-b300/).
 
 | Spec, per chip                                | Ironwood (TPU7x)          | TPU 8t                        | TPU 8i                                  | NVIDIA H100 SXM            | NVIDIA B300                |
 | --------------------------------------------- | ------------------------- | ----------------------------- | --------------------------------------- | -------------------------- | -------------------------- |

@@ -38,13 +38,15 @@ export type BidCta = {
   rentLabel: string;
   /** Set when every GPU is offered on request: the rent buttons go here instead of Console. */
   requestHref?: string;
+  /** Set when every GPU is reserve-only (see BidCtaOptions.reserve): buttons say Reserve. */
+  reserve?: boolean;
   /** Set when the title names a model AkashML serves; the AkashML CTA then links to its page. */
   model?: BidCtaModel;
 };
 
 /** Per-post overrides from the post's frontmatter. */
 export type BidCtaOptions = {
-  /** GPU whose row shows a Reserve button instead of its rate. */
+  /** GPU shown as reserve-only: no hourly rate anywhere on the post, and a Reserve button. */
   reserve?: GpuDetailSlug;
 };
 
@@ -95,10 +97,12 @@ const toGpu = (slug: GpuDetailSlug, reserve = false): BidCtaGpu => {
   return {
     name: page.shortName,
     memory: page.hero.specs[0],
-    snapshot: page.livePrice?.onRequest
-      ? null
-      : Number(stripInline(page.hero.price).replace(/[^\d.]/g, "")),
-    source: page.livePrice,
+    snapshot:
+      reserve || page.livePrice?.onRequest
+        ? null
+        : Number(stripInline(page.hero.price).replace(/[^\d.]/g, "")),
+    // Reserve-only GPUs never show a rate, so the browser gets no live source to fill in.
+    source: reserve ? undefined : page.livePrice,
     requestHref: page.livePrice?.onRequest
       ? `/next-gen-gpus/?gpu=${slug}#request-access`
       : undefined,
@@ -127,9 +131,12 @@ export function bidCta(title: string, options: BidCtaOptions = {}): BidCta {
     .filter(({ index }) => index >= 0)
     .sort((a, b) => a.index - b.index)[0]?.model;
   const single = named.length === 1 ? withArticle(gpus[0].name) : undefined;
-  const requestHref = gpus.every((gpu) => gpu.requestHref)
-    ? gpus[0].requestHref
-    : undefined;
+  const reserve = gpus.every((gpu) => gpu.reserveHref);
+  const requestHref = reserve
+    ? gpus[0].reserveHref
+    : gpus.every((gpu) => gpu.requestHref)
+      ? gpus[0].requestHref
+      : undefined;
 
   return {
     lead: named.length || GPU_TOPIC.test(title) ? "console" : "akashml",
@@ -138,12 +145,15 @@ export function bidCta(title: string, options: BidCtaOptions = {}): BidCta {
     gpuPhrase: named.length
       ? withArticle(orList(gpus.map((gpu) => gpu.name)))
       : "a GPU from the Akash marketplace",
-    rentLabel: requestHref
-      ? "Request access"
-      : single
-        ? `Rent ${single}`
-        : "Rent a GPU",
+    rentLabel: reserve
+      ? `Reserve ${gpus.length === 1 ? `${gpus[0].name} ` : ""}capacity`
+      : requestHref
+        ? "Request access"
+        : single
+          ? `Rent ${single}`
+          : "Rent a GPU",
     requestHref,
+    reserve,
     model,
   };
 }
@@ -182,6 +192,11 @@ export const bidCtaHref = (
 
 /** Shown in place of a rate when none of the GPUs has a price (B300 with no bids). */
 export const NO_RATE_LABEL = "Request access";
+/** Shown in place of a rate when every GPU in a CTA is reserve-only. */
+export const RESERVE_LABEL = "Reserved capacity, custom quote";
+
+const allReserved = (gpus: BidCtaGpu[]) =>
+  gpus.length > 0 && gpus.every((gpu) => gpu.reserveHref);
 
 /** How a CTA price reads: "$2.55" for one GPU, "Avg. $2.16" across several, and the unit after
  *  it. With no rate it reads "Request access" and drops the unit. */
@@ -222,7 +237,10 @@ export function bidPriceHtml(
 }
 
 /** Attributes for a CTA price element: what the browser needs to refresh it. */
-export const priceAttrs = (gpus: BidCtaGpu[], format: BidPriceFormat) => ({
+export const priceAttrs = (gpus: BidCtaGpu[], format: BidPriceFormat) =>
+  allReserved(gpus) ? {} : livePriceAttrs(gpus, format);
+
+const livePriceAttrs = (gpus: BidCtaGpu[], format: BidPriceFormat) => ({
   "data-bid-price": JSON.stringify(
     gpus.map(({ snapshot, source }) => ({ snapshot, source })),
   ),
@@ -231,7 +249,9 @@ export const priceAttrs = (gpus: BidCtaGpu[], format: BidPriceFormat) => ({
 
 /** Build-time price HTML from the snapshot rates. */
 export const snapshotPriceHtml = (gpus: BidCtaGpu[], format: BidPriceFormat) =>
-  bidPriceHtml(
-    gpus.map((gpu) => gpu.snapshot),
-    format,
-  );
+  allReserved(gpus)
+    ? escapeHtml(RESERVE_LABEL)
+    : bidPriceHtml(
+        gpus.map((gpu) => gpu.snapshot),
+        format,
+      );
