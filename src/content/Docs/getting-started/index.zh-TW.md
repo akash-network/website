@@ -1,0 +1,83 @@
+---
+categories: ["Getting Started"]
+tags: ["Getting Started", "Onboarding", "Tutorial", "Console", "Free Trial"]
+title: "快速開始"
+linkTitle: "快速開始"
+description: "Get started with Akash Network - deploy your first application in minutes with $1 free credits"
+---
+
+**歡迎來到 Akash Network！用 $1 免費額度幾分鐘內開始部署——無需加密錢包。**
+
+Akash Console is a web-based platform that makes deploying on Akash Network as easy as using AWS or GCP—no command line or blockchain experience needed!
+
+---
+
+## 開始免費試用
+
+**Get $1 in free credits** to deploy applications on Akash Network:
+
+- **$1 free credits** - No charge during trial
+- **30 days** - Plenty of time to explore
+- **Credit card required** - For identity verification only (prevents abuse)
+- **No automatic charges** - You're in control
+
+### [Quick Start - Free Trial](/docs/getting-started/quick-start)
+**Deploy your first application in under 10 minutes** using the web interface—perfect for beginners!
+
+---
+
+## 本節內容
+
+### [What is Akash?](/docs/getting-started/what-is-akash)
+A quick 2-minute introduction to Akash Network and decentralized cloud computing.
+
+### [Choosing Your Console](/docs/getting-started/choosing-your-console)
+Compare the managed Akash Console with the self-custody Console Air and pick the right one for your workflow.
+
+### [Quick Start - Free Trial](/docs/getting-started/quick-start) **Start Here**
+Sign up for free trial and deploy your first application with one-click templates.
+
+### [Core Concepts](/docs/getting-started/core-concepts)
+Learn about deployments, providers, and how Akash works.
+
+---
+
+## 為什麼選擇 Akash Console？
+
+**The easiest way to get started with decentralized cloud:**
+
+- **Free Trial** - $1 in credits, no crypto required
+- **One-Click Templates** - Deploy popular apps instantly
+- **No CLI Required** - Everything in your browser
+- **Visual Interface** - Build and manage deployments visually
+- **Credit Card Payments** - Pay with Stripe (Visa, Mastercard, etc.)
+- **Real-time Monitoring** - View logs and status instantly
+
+---
+
+## 面向開發者
+
+Once you're comfortable with the basics, explore advanced deployment options:
+
+- **[Akash CLI](/docs/developers/deployment/cli)** - Command-line deployment with your own Keplr wallet (self-custody — separate from the managed Akash Console)
+- **[Akash SDK](/docs/api-documentation/sdk)** - Programmatic deployments with Go or JavaScript/TypeScript
+
+### 面向 Providers
+Want to earn revenue by providing compute?
+
+- **[Run a Provider](/docs/providers/getting-started)** - Contribute compute resources to the Akash Network
+
+---
+
+## 你能在 Akash 上部署什麼？
+
+- **Web Applications** - Blogs, APIs, websites, full-stack apps
+- **Databases** - PostgreSQL, MongoDB, Redis
+- **AI/ML** - Stable Diffusion, LLMs (Llama, Mistral), training workloads
+- **GPU Workloads** - Access affordable GPU compute for rendering, AI, mining
+- **Developer Tools** - CI/CD, testing environments, dev servers
+
+---
+
+**準備部署了嗎？** [Start Your Free Trial →](/docs/getting-started/quick-start)
+
