@@ -33,8 +33,6 @@ faqAccordion: true
 
 Practice questions on [revise2](https://revise2.com) are free, and its founder credits Akash: "The reason why revise2 is free now ... is because of Akash. Like, there's no refuting that."
 
-Disclosure: revise2 is a partner of Akash.
-
 ## Key takeaways
 
 - revise2 runs its website and its AI models on Akash, and trains a small add-on model for each exam board
