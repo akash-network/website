@@ -15,13 +15,17 @@ requires: 63, 84
 
 ## Abstract
 
-Akash Console keeps most of what it knows about a user in that user's browser: the SDL of every deployment they created, provider favorites, the SDL builder draft, deployment names, UI and onboarding state, and, worst of all, secret environment values sitting in plaintext inside drafts and templates. Since the split described in [AEP-84](../aep-84), Console is managed-wallet only and every user has a stable server-side identity, so the database can become the source of truth.
+Before this work, Akash Console kept most of what it knew about a user in that user's browser: the SDL of every deployment they created, provider favorites, the SDL builder draft, deployment names, UI and onboarding state, and, worst of all, secret environment values sitting in plaintext inside drafts and templates. Since the split described in [AEP-84](../aep-84), Console is managed-wallet only and every user has a stable server-side identity, so the database can become the source of truth.
 
 This AEP has two parts. The first is deployment secrets: the Console API remembers each deployment's definition, secret values reach it already encrypted, it stores them sealed under a per-user data key wrapped by a Cloud KMS key the API process cannot extract, the SDL refers to them through a Console-specific URI scheme, and the API derives the manifest it sends to providers itself instead of relaying whatever the browser sends. The second part moves the rest of the browser-held data into a per-user preferences store through a one-time, additive migration, and adds self-service export and deletion of that data.
 
 The scope is `apps/api` and `apps/deploy-web` in `akash-network/console`. There are no chain or provider changes.
 
+Deployment secrets are live in Console and in the Console API. So are server-side favorites, configure drafts and deployment names. Self-service export and clear (E.5) has not been built. [Implementations](#implementations) lists the pull requests and where the shipped version differs from this specification.
+
 ## Motivation
+
+This section describes Console as it was before this work.
 
 A deployment's SDL exists only in React state and `localStorage`. Open Console on another device, or clear site data, and the deployment is still running but Console can no longer show what it is, update it or redeploy it. The manifest-update view carries a warning that the local file may disagree with the chain, because nothing else can be checked against.
 
@@ -131,7 +135,7 @@ Substitution happens in one place: on the parsed SDL immediately before manifest
 
 **C.9 Web app.** Wherever the deployment SDL is read, it comes from the API first and from `localStorage` only for deployments the API has no definition for. The local-versus-chain hash warning renders only in that fallback. A reference-bearing SDL is displayed and resubmitted as-is; the browser never sees a value. The web app stops writing deployment SDL to `localStorage` for new and updated deployments, leaves existing records in place as the fallback, and retires the hash warning and the client-side version comparison once nothing new can reach the fallback path. Deployment updates go through `PUT /v1/deployments/{dseq}` and the browser-side signing and provider calls are removed.
 
-**C.10 Secrets in the deployment form.** Secrets can be entered in the environment variables editor or a dedicated modal at creation and on the deployment details page, and private registry credentials reference secrets the same way. References are visually distinct from literals. This is the first user-visible piece of the secrets work; everything before it is usable over the API only.
+**C.10 Secrets in the deployment form.** Secrets can be entered in the environment variables editor or a dedicated modal at creation and on the deployment details page, and private registry credentials reference secrets the same way. References are visually distinct from literals. This is the user-visible piece of the secrets work and it is live, so secrets can be managed in Console as well as over the API.
 
 ### D. Key rotation and access observability
 
@@ -168,7 +172,7 @@ Nothing user-facing. Two operational obligations that follow from holding encryp
 | 4 | Rotation and observability (D) | No |
 | 5 | Preferences store, migration, export and clear (E) | Yes |
 
-Phases 1 and 2 were complete at the time of writing; phase 3 was in progress.
+Phases 1 to 4 are complete. Phase 5 is complete except for self-service export and clear (E.5), which has not been built, and some UI and onboarding state, which stays in the browser.
 
 ## Rationale
 
@@ -196,14 +200,14 @@ Phases 1 and 2 were complete at the time of writing; phase 3 was in progress.
 
 ## Backward Compatibility
 
-- Deployments created before phase 1 have no stored definition. They keep working through the lease-creation fallback and through the browser's existing `localStorage` records, which are neither migrated nor deleted. The fallback event count is the exit condition for removing the fallback.
+- Deployments created before phase 1 have no stored definition. They keep working through the lease-creation fallback. Where a running deployment's only definition was a browser record, Console saves it to the account on the user's next visit and then removes the browser record. The fallback event count is the exit condition for removing the fallback.
 - The lease-creation `manifest` field stays accepted until the fallback is removed, and is marked deprecated in the OpenAPI document so generated clients see it.
 - `sealedSecrets` and `inheritSecretsFrom` are optional. Clients that never send them are unaffected.
 - Any whole SDL environment value that begins with `ac-` is now reserved. A deployment whose SDL uses such a value literally, with an unrecognised kind, is rejected on create and update. This is a breaking change for that (expected to be empty) population and is called out in the release notes.
 - Non-secret environment values continue to be written inline in the SDL.
 - The public JWK route and the emulator introduce no user-visible change. Signup does not depend on KMS.
 - Console Air and self-custodial flows are unchanged. Sealed secrets require the managed signing path, so browser wallets are out of scope rather than broken.
-- Browser-held data is left in place until the telemetry-gated cleanup; a user on an old build keeps working from local data throughout the migration window.
+- Browser copies of older deployments stayed in place until a cleanup released in December 2026, which removes them on the user's next visit. It keeps a running deployment's copy when Console does not yet hold an equivalent definition. Copies of closed deployments are removed without being saved.
 
 ## Test Cases
 
@@ -224,10 +228,23 @@ All in `akash-network/console`.
 |---|---|
 | 1, definition storage | [#3662](https://github.com/akash-network/console/pull/3662), [#3664](https://github.com/akash-network/console/pull/3664), [#3667](https://github.com/akash-network/console/pull/3667), [#3669](https://github.com/akash-network/console/pull/3669), [#3670](https://github.com/akash-network/console/pull/3670), [#3685](https://github.com/akash-network/console/pull/3685), [#3686](https://github.com/akash-network/console/pull/3686), [#3733](https://github.com/akash-network/console/pull/3733), [#3778](https://github.com/akash-network/console/pull/3778), [#3779](https://github.com/akash-network/console/pull/3779), [#3780](https://github.com/akash-network/console/pull/3780) |
 | 2, keys and sealed intake | [#3624](https://github.com/akash-network/console/pull/3624), [#3625](https://github.com/akash-network/console/pull/3625), [#3637](https://github.com/akash-network/console/pull/3637), [#3639](https://github.com/akash-network/console/pull/3639), [#3704](https://github.com/akash-network/console/pull/3704), [#3705](https://github.com/akash-network/console/pull/3705) |
-| 3, references and sealed secrets | [#3707](https://github.com/akash-network/console/pull/3707), [#3757](https://github.com/akash-network/console/pull/3757), [#3763](https://github.com/akash-network/console/pull/3763), [#3764](https://github.com/akash-network/console/pull/3764), [#3765](https://github.com/akash-network/console/pull/3765), [#3767](https://github.com/akash-network/console/pull/3767), [#3771](https://github.com/akash-network/console/pull/3771); update, inheritance, read, server-derived lease manifests and the web app changes in progress |
-| 4 and 5 | Not started |
+| 3, references and sealed secrets | [#3707](https://github.com/akash-network/console/pull/3707), [#3757](https://github.com/akash-network/console/pull/3757), [#3763](https://github.com/akash-network/console/pull/3763), [#3764](https://github.com/akash-network/console/pull/3764), [#3765](https://github.com/akash-network/console/pull/3765), [#3767](https://github.com/akash-network/console/pull/3767), [#3771](https://github.com/akash-network/console/pull/3771), [#3766](https://github.com/akash-network/console/pull/3766), [#3777](https://github.com/akash-network/console/pull/3777), [#3796](https://github.com/akash-network/console/pull/3796), [#3797](https://github.com/akash-network/console/pull/3797), [#3799](https://github.com/akash-network/console/pull/3799), [#3829](https://github.com/akash-network/console/pull/3829), [#3866](https://github.com/akash-network/console/pull/3866), [#3872](https://github.com/akash-network/console/pull/3872) |
+| 3b, secrets in the deployment form | [#3994](https://github.com/akash-network/console/pull/3994), [#3995](https://github.com/akash-network/console/pull/3995), [#3997](https://github.com/akash-network/console/pull/3997), [#4050](https://github.com/akash-network/console/pull/4050), [#4205](https://github.com/akash-network/console/pull/4205) |
+| 4, rotation and observability | [#3908](https://github.com/akash-network/console/pull/3908), [#3911](https://github.com/akash-network/console/pull/3911), [#3912](https://github.com/akash-network/console/pull/3912), [#3920](https://github.com/akash-network/console/pull/3920), [#3924](https://github.com/akash-network/console/pull/3924), [#3926](https://github.com/akash-network/console/pull/3926), [#3942](https://github.com/akash-network/console/pull/3942), [#3947](https://github.com/akash-network/console/pull/3947), [#3948](https://github.com/akash-network/console/pull/3948), [#3949](https://github.com/akash-network/console/pull/3949) |
+| 5, deployment names | [#3918](https://github.com/akash-network/console/pull/3918), [#3928](https://github.com/akash-network/console/pull/3928), [#3945](https://github.com/akash-network/console/pull/3945), [#3946](https://github.com/akash-network/console/pull/3946) |
+| 5, favorites and drafts | [#4228](https://github.com/akash-network/console/pull/4228), [#4229](https://github.com/akash-network/console/pull/4229), [#4230](https://github.com/akash-network/console/pull/4230), [#4231](https://github.com/akash-network/console/pull/4231) |
+| 5, browser storage cleanup | [#4204](https://github.com/akash-network/console/pull/4204), [#4227](https://github.com/akash-network/console/pull/4227), [#4288](https://github.com/akash-network/console/pull/4288), [#4608](https://github.com/akash-network/console/pull/4608) |
+| 5, export and clear | Not built |
+| Later API additions | [#4049](https://github.com/akash-network/console/pull/4049), [#4051](https://github.com/akash-network/console/pull/4051), [#4976](https://github.com/akash-network/console/pull/4976), [#5048](https://github.com/akash-network/console/pull/5048), [#5049](https://github.com/akash-network/console/pull/5049), [#5050](https://github.com/akash-network/console/pull/5050), [#5051](https://github.com/akash-network/console/pull/5051), [#5052](https://github.com/akash-network/console/pull/5052) |
 
-The AEP moves to Last Call once phase 3 is complete and the deployment form can take a secret (C.10).
+### Differences from the specification
+
+- **Updates (C.3, C.9).** `PATCH /v1/deployments/{dseq}` changes part of a stored definition, and `PUT /v1/deployments/{dseq}/definition` replaces all of it. Both keep the stored secrets the SDL still references. `PUT /v1/deployments/{dseq}` still works but is deprecated.
+- **Listing secrets (C.4).** `GET /v1/deployments/{dseq}/secrets` returns each secret's name and where the SDL uses it. As specified, no endpoint returns a value.
+- **Team keys (B.1).** A deployment that belongs to a team has its secrets sealed under the team's data key rather than one member's.
+- **Preferences store (E.2).** There is no generic store. Favorites and drafts each have their own table and endpoints. The drafts that moved are those of the configure page.
+- **Selected network (E.4).** The web app now runs on one fixed network, so there is no preference to store.
+- **Manifest fallback (C.8).** Lease creation still accepts a client-supplied manifest for deployments with no stored definition.
 
 ## Security Considerations
 
