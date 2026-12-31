@@ -33,6 +33,19 @@ Creating an organization needs a signed-in Console session; it cannot be done wi
 
 An organization never gets free trial credits. It starts with an empty balance, so no one can deploy in it until an owner or billing member adds a card and buys credits. See [Team billing](#team-billing).
 
+### Move a personal deployment into an organization
+
+A deployment can't be transferred to another account. To move one, deploy it again in the organization and then close the original. The new deployment gets a new address and starts with empty persistent storage, so copy out any data you need first.
+
+1. Make sure the organization has credits. Your personal balance stays in your personal account.
+2. In your personal account, open the deployment. On the **Update** tab, click **Edit SDL**, copy the text and close the editor without updating.
+3. Switch to the organization, start a new deployment, click **Import SDL** and paste the text.
+4. Stored secrets are not copied. Replace every `ac-secret://` reference with the real value before you deploy.
+5. Deploy, then check that the app works at its new address. If you use your own domain, point it at the new deployment.
+6. Back in your personal account, open the original deployment, go to **Settings** and click **Close deployment**. The unspent part of its deposit returns to your personal balance.
+
+Keep the original running until the new deployment works. To work on it with other people, [invite them](#invitations) to the organization.
+
 ---
 
 ## Roles
