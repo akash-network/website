@@ -624,7 +624,7 @@ For one-time compute jobs:
 - Resource usage
 
 **Set up external monitoring:**
-- Uptime monitoring (UptimeRobot, Pingdom)
+- Uptime monitoring (UptimeRobot, Pingdom, 12happy)
 - Log aggregation (if needed)
 - Cost tracking
 
